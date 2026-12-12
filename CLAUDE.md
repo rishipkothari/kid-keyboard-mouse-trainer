@@ -1,0 +1,28 @@
+# Kids Computer Skills Suite
+
+A static web app of 8 mini-games that teach mouse and keyboard basics to children as young as 3. Spec: `docs/PRD.md` (build stages in section 9). Stack, decisions and setup checklist: `docs/stack.md`.
+
+## Commands
+
+- `npm run dev`: local dev server
+- `npm run check`: type check (`tsc -b`) plus lint (`oxlint`)
+- `npm run build`: production build (`tsc -b && vite build`, outputs `dist/`); Vercel runs this on every deploy, and it fails on type errors
+
+## Before every commit
+
+Run `npm run check` and fix every failure before committing. Also run `npm run build` at the end of each stage. Don't commit with failing checks, and don't weaken a check to make it pass (loosen `tsconfig`, add `@ts-ignore`, disable a lint rule, or remove `tsc -b &&` from `build`) without asking first.
+
+## Git
+
+- Work happens in cloud sessions; nothing runs locally. Commit and push at the end of every stage and at checkpoints within one, since the container is temporary.
+- Work on a branch and push it; every push gets a Vercel preview URL for play-testing. `main` deploys to production and is updated by merging a pull request.
+
+## Conventions
+
+- No dependencies beyond React, Tailwind and the template's dev tools without asking first (including icon libraries).
+- No external assets: no image files, audio files or CDN resources. Graphics are inline SVG React components; sounds are Web Audio API oscillators.
+- Create the `AudioContext` inside an event handler or effect, never at module load.
+- No router, server code or storage. Navigation is `useState` in `App.tsx`.
+- Keep the tool versions the template installed (TypeScript 7, Vite 8, React 19, oxlint). Don't upgrade majors without asking.
+- Keep game logic in plain components and functions, independent of Vite specifics.
+- Only change what the current build stage covers.
