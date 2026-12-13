@@ -45,7 +45,7 @@ function BalloonBase({
       <path d="M50 94 C42 104 58 112 50 122 C44 130 54 134 50 140" stroke={theme.text} strokeOpacity="0.55" strokeWidth="2" fill="none" />
       {behind}
       <path d="M50 87 L44 96 L56 96 Z" style={{ fill: color }} />
-      <path d={BODY} style={{ fill: color }} />
+      <path d={BODY} style={{ fill: color }} stroke="#000" strokeOpacity="0.18" strokeWidth="2" />
       {children}
       <path d={BODY} fill={`url(#${shadeId})`} />
       <ellipse cx="32" cy="26" rx="7" ry="12" fill="#fff" opacity="0.55" transform="rotate(25 32 26)" />

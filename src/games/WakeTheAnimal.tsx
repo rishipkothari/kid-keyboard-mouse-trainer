@@ -197,7 +197,7 @@ export function WakeTheAnimal({ level, onSuccess, onMiss, paused }: GameProps) {
   return (
     <div ref={boxRef} className="relative h-full w-full overflow-hidden select-none" data-testid="animal-game">
       <p className="pointer-events-none absolute inset-x-0 top-4 text-center text-xl font-semibold text-(--text) opacity-70">
-        {set.animals.length === 1 ? `Double-click the sleepy ${one}!` : `Double-click every sleepy ${many}!`}
+        {set.animals.length === 1 ? `Double-click the sleepy ${one}!` : `Double-click all the sleepy ${many}!`}
       </p>
 
       {set.timeLimit > 0 && (
