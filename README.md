@@ -7,7 +7,8 @@ Built with Vite, React, TypeScript and Tailwind. Deployed as a static site on Ve
 ```sh
 npm install
 npm run dev     # dev server
-npm run check   # type check + lint
+npm run check   # type check
+npm run test:e2e  # Playwright smoke tests
 npm run build   # production build into dist/
 ```
 

@@ -5,12 +5,13 @@ A static web app of 8 mini-games that teach mouse and keyboard basics to childre
 ## Commands
 
 - `npm run dev`: local dev server
-- `npm run check`: type check (`tsc -b`) plus lint (`oxlint`)
+- `npm run check`: type check (`tsc -b`); no lint for now (see `docs/stack.md`)
+- `npm run test:e2e`: Playwright smoke tests against the production build
 - `npm run build`: production build (`tsc -b && vite build`, outputs `dist/`); Vercel runs this on every deploy, and it fails on type errors
 
 ## Before every commit
 
-Run `npm run check` and fix every failure before committing. Also run `npm run build` at the end of each stage. Don't commit with failing checks, and don't weaken a check to make it pass (loosen `tsconfig`, add `@ts-ignore`, disable a lint rule, or remove `tsc -b &&` from `build`) without asking first.
+Run `npm run check` and fix every failure before committing. At the end of each stage also run `npm run build` and `npm run test:e2e`, and add smoke tests for what the stage built. Don't commit with failing checks, and don't weaken a check to make it pass (loosen `tsconfig`, add `@ts-ignore`, disable a lint rule, or remove `tsc -b &&` from `build`) without asking first.
 
 ## Git
 
@@ -19,10 +20,10 @@ Run `npm run check` and fix every failure before committing. Also run `npm run b
 
 ## Conventions
 
-- No dependencies beyond React, Tailwind and the template's dev tools without asking first (including icon libraries).
+- No dependencies beyond React, Tailwind, Playwright and the template's dev tools without asking first (including icon libraries).
 - No external assets: no image files, audio files or CDN resources. Graphics are inline SVG React components; sounds are Web Audio API oscillators.
 - Create the `AudioContext` inside an event handler or effect, never at module load.
 - No router, server code or storage. Navigation is `useState` in `App.tsx`.
-- Keep the tool versions the template installed (TypeScript 7, Vite 8, React 19, oxlint). Don't upgrade majors without asking.
+- Keep the tool versions the template installed (TypeScript 7, Vite 8, React 19; `@playwright/test` pinned to the cloud's preinstalled Chromium). Don't upgrade majors without asking.
 - Keep game logic in plain components and functions, independent of Vite specifics.
 - Only change what the current build stage covers.

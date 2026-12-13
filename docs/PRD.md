@@ -40,10 +40,10 @@ A single-page React application delivering 8 progressive mini-games teaching mou
 
 **Quality checks (per the stack playbook's baseline):**
 - Keep the template's `build` script, `tsc -b && vite build`, so every deploy type-checks. Never remove the `tsc -b &&` part.
-- Scripts: `"typecheck": "tsc -b"` (not `tsc --noEmit`, which checks nothing in this template's split config) and `"check": "npm run typecheck && npm run lint"`.
-- Keep the ESLint config the template installs, and keep lint out of `build`.
+- Scripts: `"typecheck": "tsc -b"` (not `tsc --noEmit`, which checks nothing in this template's split config) and `"check": "npm run typecheck"`.
+- No lint for now (the template's oxlint was removed). If lint is added later, use ESLint with the TypeScript 7 workaround, add it to `check`, and keep it out of `build`.
 - Keep the tool versions the template installs. Don't upgrade TypeScript, ESLint, React or Vite majors without asking.
-- No tests required for v1. If the difficulty logic grows complex, add Vitest for it later.
+- Playwright smoke tests (`npm run test:e2e`) against the production build, extended each stage. If the difficulty logic grows complex, add Vitest for it later.
 
 ---
 
@@ -337,7 +337,7 @@ All sounds are procedurally generated via `OscillatorNode` + `GainNode`. No file
 
 ## 9. Build Stages
 
-Build in discrete stages to keep Claude Code on-task. Each stage ends with `npm run check` and `npm run build` passing, and a commit.
+Build in discrete stages to keep Claude Code on-task. Each stage ends with `npm run check`, `npm run build` and `npm run test:e2e` passing, and a commit.
 
 ### Stage 0 — Scaffold + baseline
 - `npm create vite@latest` → React + TypeScript; add Tailwind via `@tailwindcss/vite`
