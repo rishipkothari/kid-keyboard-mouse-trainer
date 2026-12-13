@@ -20,20 +20,47 @@ test('home shows the title and all 8 game cards', async ({ page }) => {
   expect(errors).toEqual([])
 })
 
-test('theme switcher cycles forest, space, farm and changes the background', async ({ page }) => {
+test('picking a theme recolors home, and games open in that theme', async ({ page }) => {
   await page.goto('/')
   const root = page.locator('[data-theme]')
 
   await expect(root).toHaveAttribute('data-theme', 'forest')
   await expect(root).toHaveCSS('background-color', 'rgb(26, 58, 42)') // #1a3a2a
-  await page.getByTestId('theme-switcher').click()
+  await page.getByTestId('theme-space').click()
   await expect(root).toHaveAttribute('data-theme', 'space')
   await expect(root).toHaveCSS('background-color', 'rgb(13, 13, 43)') // #0d0d2b
-  await page.getByTestId('theme-switcher').click()
+  await page.getByTestId('theme-farm').click()
   await expect(root).toHaveAttribute('data-theme', 'farm')
   await expect(root).toHaveCSS('background-color', 'rgb(245, 230, 200)') // #f5e6c8
-  await page.getByTestId('theme-switcher').click()
-  await expect(root).toHaveAttribute('data-theme', 'forest')
+
+  await page.getByTestId('card-balloon').click()
+  await expect(root).toHaveAttribute('data-theme', 'farm')
+})
+
+test('random gives each game its own theme, and the game opens in it', async ({ page }) => {
+  await page.goto('/')
+  const root = page.locator('[data-theme]')
+  await page.getByTestId('theme-random').click()
+  await expect(root).toHaveAttribute('data-theme', 'mixed')
+  await expect(page.getByTestId('theme-random')).toHaveText('Shuffle')
+
+  // Every shuffle deals out all three themes.
+  for (let roll = 0; roll < 5; roll++) {
+    const themes = await page.locator('[data-card-theme]').evaluateAll((cards) =>
+      cards.map((c) => c.getAttribute('data-card-theme')),
+    )
+    expect(new Set(themes)).toEqual(new Set(['forest', 'space', 'farm']))
+    await page.getByTestId('theme-random').click()
+  }
+
+  for (const id of ['firefly', 'keys', 'stars']) {
+    const cardTheme = await page.getByTestId(`card-${id}`).getAttribute('data-card-theme')
+    expect(['forest', 'space', 'farm']).toContain(cardTheme)
+    await page.getByTestId(`card-${id}`).click()
+    await expect(root).toHaveAttribute('data-theme', cardTheme!)
+    await page.getByTestId('back-button').click()
+    await expect(root).toHaveAttribute('data-theme', 'mixed')
+  }
 })
 
 test('every card opens its game and the back button returns home', async ({ page }) => {

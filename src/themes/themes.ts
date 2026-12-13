@@ -75,6 +75,27 @@ export const THEMES: Record<ThemeName, Theme> = {
 
 export const THEME_ORDER: ThemeName[] = ['forest', 'space', 'farm']
 
-export function nextTheme(name: ThemeName): ThemeName {
-  return THEME_ORDER[(THEME_ORDER.indexOf(name) + 1) % THEME_ORDER.length]
+/** What the home picker can hold: one theme for everything, or a random theme per game. */
+export type ThemeChoice = ThemeName | 'random'
+
+export type ThemeColors = Pick<Theme, 'bg' | 'surface' | 'text' | 'accent' | 'accentText'>
+
+/** Neutral home-screen colors for Random mode, so differently themed cards all sit well on it. */
+export const MIXED_COLORS: ThemeColors = {
+  bg: '#1f1b2e',
+  surface: '#2e2945',
+  text: '#f5f3ff',
+  accent: '#f472b6',
+  accentText: '#3b0a24',
+}
+
+/** CSS variables that Tailwind classes like bg-(--accent) read. */
+export function themeVars(colors: ThemeColors): Record<string, string> {
+  return {
+    '--bg': colors.bg,
+    '--surface': colors.surface,
+    '--text': colors.text,
+    '--accent': colors.accent,
+    '--accent-text': colors.accentText,
+  }
 }
