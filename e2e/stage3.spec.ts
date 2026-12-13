@@ -202,7 +202,7 @@ test.describe('Catch the Bee', () => {
 
     const scroller = page.getByTestId('garden-scroll')
     const viewH = await scroller.evaluate((el) => el.clientHeight)
-    expect(await scroller.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true)
+    await expect.poll(() => scroller.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true)
 
     // A bee waits below the fold, and a hint says so.
     await expect
@@ -234,8 +234,7 @@ test.describe('Catch the Bee', () => {
     await expect(page.getByTestId('level-badge')).toHaveAttribute('data-level', '3')
 
     const scroller = page.getByTestId('garden-scroll')
-    const ratio = await scroller.evaluate((el) => el.scrollHeight / el.clientHeight)
-    expect(ratio).toBeGreaterThan(2.5)
+    await expect.poll(() => scroller.evaluate((el) => el.scrollHeight / el.clientHeight)).toBeGreaterThan(2.5)
     await expect(page.locator('[data-testid="bee"][data-hidden="true"]').first()).toBeAttached({ timeout: 15_000 })
     expect(errors).toEqual([])
   })

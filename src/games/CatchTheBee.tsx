@@ -55,11 +55,10 @@ function perch(f: Flower): { x: number; y: number } {
 }
 
 const GARDEN_BG: Record<ThemeName, string> = {
-  forest:
-    'radial-gradient(circle at 20% 30%, rgba(190,242,100,0.10) 0 60px, transparent 61px), radial-gradient(circle at 75% 70%, rgba(190,242,100,0.08) 0 90px, transparent 91px), linear-gradient(#2f6b3f, #234f30)',
+  forest: 'linear-gradient(#2f6b3f, #234f30)',
   space:
     'radial-gradient(circle, rgba(255,255,255,0.8) 1px, transparent 1.6px) 0 0 / 70px 70px, radial-gradient(circle, rgba(196,181,253,0.7) 1px, transparent 1.6px) 35px 35px / 90px 90px, linear-gradient(#17173f, #0d0d2b)',
-  farm: 'radial-gradient(circle at 30% 40%, rgba(255,255,255,0.25) 0 80px, transparent 81px), linear-gradient(#c7e9a4, #a5d67e)',
+  farm: 'linear-gradient(#c7e9a4, #a5d67e)',
 }
 
 const ROW_GROUND: Record<ThemeName, string> = {
@@ -273,6 +272,7 @@ export function CatchTheBee({ level, onSuccess, paused }: GameProps) {
   const viewH = h
   const hiddenBelow = bees.some((b) => b.y - size / 2 > scrollTop + viewH)
   const hiddenAbove = bees.some((b) => b.y + size / 2 < scrollTop)
+  const noneInView = !bees.some((b) => b.y + size / 2 >= scrollTop && b.y - size / 2 <= scrollTop + viewH)
 
   return (
     <div className="relative h-full w-full select-none" data-testid="bee-game" data-level={level}>
@@ -343,7 +343,7 @@ export function CatchTheBee({ level, onSuccess, paused }: GameProps) {
                       transition: 'transform 0.25s, opacity 0.25s',
                     }}
                   >
-                    <span className="s3-appear block">
+                    <span className="s3-appear block" style={{ filter: 'drop-shadow(0 0 4px rgba(255, 255, 255, 0.8))' }}>
                       <BeeSprite size={size} animated={b.started} />
                     </span>
                   </span>
@@ -396,7 +396,7 @@ export function CatchTheBee({ level, onSuccess, paused }: GameProps) {
           </div>
         </div>
       )}
-      {hiddenAbove && !hiddenBelow && (
+      {hiddenAbove && !hiddenBelow && noneInView && (
         <div
           className="pointer-events-none absolute inset-x-0 top-4 z-10 flex justify-center"
           data-testid="scroll-hint"
