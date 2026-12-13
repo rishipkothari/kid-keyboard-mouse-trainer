@@ -1,0 +1,41 @@
+/* === Stage 2 sprite styles === */
+
+/* Animals show their sleeping face by default. A game wraps them in [data-awake="true"] to wake them. */
+.s2-awake {
+  display: none;
+}
+[data-awake="true"] .s2-awake {
+  display: inline;
+}
+[data-awake="true"] .s2-asleep {
+  display: none;
+}
+
+/* Wing flaps and gentle sways inside the sprites. */
+.s2-flutter,
+.s2-flutter-x {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.s2-flutter {
+  animation: s2-flutter 0.35s ease-in-out infinite alternate;
+}
+.s2-flutter-x {
+  animation: s2-flutter-x 0.45s ease-in-out infinite alternate;
+}
+.s2-twinkle {
+  animation: s2-twinkle 1.4s ease-in-out infinite;
+}
+
+@keyframes s2-flutter {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(0.7); }
+}
+@keyframes s2-flutter-x {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0.72); }
+}
+@keyframes s2-twinkle {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
