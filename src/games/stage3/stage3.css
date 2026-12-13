@@ -1,0 +1,77 @@
+/* Keyframes for Stage 3 games (Feed the Monster, Catch the Bee). Class names start with s3-. */
+
+@keyframes s3-breathe {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.035, 0.97); }
+}
+@keyframes s3-chomp {
+  0% { transform: scale(1, 1); }
+  25% { transform: scale(1.12, 0.86); }
+  50% { transform: scale(0.94, 1.08); }
+  75% { transform: scale(1.04, 0.96); }
+  100% { transform: scale(1, 1); }
+}
+@keyframes s3-ring {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.75; }
+  50% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; }
+}
+@keyframes s3-wing {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(0.45); }
+}
+@keyframes s3-poof {
+  0% { transform: translate(-50%, -50%) scale(0.3); opacity: 1; }
+  60% { opacity: 0.9; }
+  100% { transform: translate(-50%, -50%) scale(1.7); opacity: 0; }
+}
+@keyframes s3-puff {
+  0% { transform: translate(0, 0) scale(0.6); opacity: 1; }
+  60% { opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; }
+}
+@keyframes s3-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(12px); }
+}
+@keyframes s3-sway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+@keyframes s3-appear {
+  0% { transform: scale(0.2); opacity: 0; }
+  70% { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.s3-breathe {
+  animation: s3-breathe 2.6s ease-in-out infinite;
+  transform-origin: 50% 95%;
+}
+.s3-chomp {
+  animation: s3-chomp 0.6s ease-in-out;
+  transform-origin: 50% 95%;
+}
+.s3-ring {
+  animation: s3-ring 1.4s ease-in-out infinite;
+}
+svg .s3-wing {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: s3-wing 0.07s linear infinite alternate;
+}
+.s3-poof {
+  animation: s3-poof 0.5s ease-out forwards;
+}
+.s3-puff {
+  animation: s3-puff 0.55s ease-out forwards;
+}
+.s3-bounce {
+  animation: s3-bounce 1s ease-in-out infinite;
+}
+.s3-sway {
+  animation: s3-sway 3.2s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+.s3-appear {
+  animation: s3-appear 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
