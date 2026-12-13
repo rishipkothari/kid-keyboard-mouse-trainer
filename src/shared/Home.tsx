@@ -1,0 +1,143 @@
+// === HOME SCREEN ===
+// Title, theme picker and the grid of 8 game cards.
+import type { CSSProperties } from 'react'
+import { useAudio } from '../audio/useAudio'
+import { GAMES, type GameId } from '../games/registry'
+import { ThemeContext } from '../themes/ThemeContext'
+import { Sprite } from '../themes/sprites/Sprite'
+import { THEMES, THEME_ORDER, themeVars, type ThemeChoice, type ThemeName } from '../themes/themes'
+import { GameIcon } from './GameIcon'
+
+interface Props {
+  choice: ThemeChoice
+  themeForGame: (id: GameId) => ThemeName
+  onChooseTheme: (choice: ThemeChoice) => void
+  onPlay: (id: GameId) => void
+}
+
+function DeviceBadge({ device }: { device: 'mouse' | 'keyboard' }) {
+  return (
+    <span className="flex items-center gap-1 rounded-full bg-(--bg)/40 px-3 py-1 text-sm font-bold">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+        {device === 'mouse' ? (
+          <>
+            <rect x="6" y="3" width="12" height="18" rx="6" stroke="currentColor" strokeWidth="2" fill="none" />
+            <path d="M12 3 V10" stroke="currentColor" strokeWidth="2" />
+          </>
+        ) : (
+          <>
+            <rect x="2" y="6" width="20" height="12" rx="2" stroke="currentColor" strokeWidth="2" fill="none" />
+            <path d="M6 10h1M10 10h1M14 10h1M18 10h0M7 14h10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </>
+        )}
+      </svg>
+      {device === 'mouse' ? 'Mouse' : 'Keyboard'}
+    </span>
+  )
+}
+
+function DiceIcon({ size = 36 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
+      <rect x="5" y="5" width="30" height="30" rx="7" fill="#fff" stroke="#1f2937" strokeWidth="2" />
+      {[
+        [13, 13],
+        [27, 13],
+        [20, 20],
+        [13, 27],
+        [27, 27],
+      ].map(([cx, cy]) => (
+        <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="3" fill="#ec4899" />
+      ))}
+    </svg>
+  )
+}
+
+/** Forest / Space / Farm / Random. Picking Random again re-rolls each game's theme. */
+function ThemePicker({ choice, onChoose }: { choice: ThemeChoice; onChoose: (c: ThemeChoice) => void }) {
+  const button = (selected: boolean) =>
+    `flex cursor-pointer items-center gap-2 rounded-full py-1.5 pr-4 pl-1.5 text-lg font-bold transition hover:scale-105 ${
+      selected ? 'bg-(--accent) text-(--accent-text) shadow-md' : 'opacity-80 hover:opacity-100'
+    }`
+
+  return (
+    <div className="flex flex-wrap gap-1 rounded-full bg-(--surface) p-1.5 shadow-md" role="group" aria-label="Theme">
+      {THEME_ORDER.map((name) => (
+        <ThemeContext.Provider key={name} value={THEMES[name]}>
+          <button
+            type="button"
+            className={button(choice === name)}
+            aria-pressed={choice === name}
+            data-testid={`theme-${name}`}
+            onClick={() => onChoose(name)}
+          >
+            <Sprite name="mascot" size={32} />
+            {THEMES[name].label}
+          </button>
+        </ThemeContext.Provider>
+      ))}
+      <button
+        type="button"
+        className={button(choice === 'random')}
+        aria-pressed={choice === 'random'}
+        data-testid="theme-random"
+        title={choice === 'random' ? 'Shuffle again' : 'A different theme for each game'}
+        onClick={() => onChoose('random')}
+      >
+        <DiceIcon size={32} />
+        {choice === 'random' ? 'Shuffle' : 'Random'}
+      </button>
+    </div>
+  )
+}
+
+export function Home({ choice, themeForGame, onChooseTheme, onPlay }: Props) {
+  const audio = useAudio()
+  const random = choice === 'random'
+
+  return (
+    <div className="mx-auto flex min-h-full max-w-6xl flex-col gap-8 px-6 py-8">
+      <header className="flex flex-wrap items-center gap-4">
+        {random ? <DiceIcon size={72} /> : <Sprite name="mascot" size={72} animated />}
+        <div>
+          <h1 className="text-4xl font-extrabold sm:text-5xl">Kids Computer Skills</h1>
+          <p className="text-lg opacity-80">Pick a game to play!</p>
+        </div>
+        <div className="ml-auto">
+          <ThemePicker choice={choice} onChoose={onChooseTheme} />
+        </div>
+      </header>
+
+      <ul className="grid grid-cols-2 gap-5 md:grid-cols-4" data-testid="game-grid">
+        {GAMES.map((game, i) => {
+          const themeName = themeForGame(game.id)
+          return (
+            // Each card carries its game's theme, so Random mode shows a mix.
+            <ThemeContext.Provider key={game.id} value={THEMES[themeName]}>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onPlay(game.id)}
+                  onMouseEnter={audio.hover}
+                  data-testid={`card-${game.id}`}
+                  data-card-theme={themeName}
+                  style={themeVars(THEMES[themeName]) as CSSProperties}
+                  className="flex h-full w-full cursor-pointer flex-col items-center gap-2 rounded-3xl bg-(--surface) p-5 text-center text-(--text) shadow-lg ring-(--accent) transition hover:-translate-y-1 hover:scale-105 hover:shadow-2xl hover:ring-4"
+                >
+                  <span className="flex w-full items-center justify-between text-sm font-extrabold">
+                    <span className="opacity-60">{i + 1}</span>
+                    {random && <Sprite name="mascot" size={30} />}
+                  </span>
+                  <GameIcon id={game.id} size={88} />
+                  <span className="text-xl leading-tight font-extrabold">{game.title}</span>
+                  <span className="opacity-75">{game.skill}</span>
+                  <DeviceBadge device={game.device} />
+                </button>
+              </li>
+            </ThemeContext.Provider>
+          )
+        })}
+      </ul>
+    </div>
+  )
+}
