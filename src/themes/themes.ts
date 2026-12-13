@@ -1,6 +1,9 @@
 // === THEMES ===
 import type { ComponentType } from 'react'
 import { Chick, Firefly, Rocket } from './sprites/Mascots'
+import { STAGE2_SPRITES } from './sprites/stage2'
+import { STAGE3_SPRITES } from './sprites/stage3'
+import { STAGE4_SPRITES } from './sprites/stage4'
 
 export type ThemeName = 'forest' | 'space' | 'farm'
 
@@ -16,11 +19,20 @@ export type SpriteName =
   | 'flower'
   | 'critter'
   | 'star'
+  | 'trash'
 
 export interface SpriteProps {
   theme: Theme
   size: number
   animated?: boolean
+}
+
+/** Sprite art per theme, as each stage's sprite file provides it. */
+export type SpriteSet = Record<ThemeName, Partial<Record<SpriteName, ComponentType<SpriteProps>>>>
+
+/** A theme's sprites: its mascot, then each stage's art (later entries win). */
+function spritesFor(name: ThemeName, mascot: ComponentType<SpriteProps>): Theme['sprites'] {
+  return { mascot, target: mascot, ...STAGE2_SPRITES[name], ...STAGE3_SPRITES[name], ...STAGE4_SPRITES[name] }
 }
 
 export interface Theme {
@@ -49,7 +61,7 @@ export const THEMES: Record<ThemeName, Theme> = {
     text: '#f0fdf4',
     accent: '#7ec850',
     accentText: '#0f2a12',
-    sprites: { mascot: Firefly, target: Firefly },
+    sprites: spritesFor('forest', Firefly),
   },
   space: {
     name: 'space',
@@ -59,7 +71,7 @@ export const THEMES: Record<ThemeName, Theme> = {
     text: '#eef2ff',
     accent: '#c084fc',
     accentText: '#1e0a3c',
-    sprites: { mascot: Rocket, target: Rocket },
+    sprites: spritesFor('space', Rocket),
   },
   farm: {
     name: 'farm',
@@ -69,7 +81,7 @@ export const THEMES: Record<ThemeName, Theme> = {
     text: '#4a2c0a',
     accent: '#f59e0b',
     accentText: '#3b1f00',
-    sprites: { mascot: Chick, target: Chick },
+    sprites: spritesFor('farm', Chick),
   },
 }
 

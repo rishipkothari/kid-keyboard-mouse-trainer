@@ -76,38 +76,4 @@ test('every card opens its game and the back button returns home', async ({ page
   expect(errors).toEqual([])
 })
 
-test('5 successes in a row level up; a miss resets the stars but not the level', async ({ page }) => {
-  await page.goto('/')
-  await page.getByTestId('card-firefly').click()
-  const target = page.getByTestId('target')
-
-  for (let i = 0; i < 5; i++) await target.click()
-  await expect(page.getByTestId('level-badge')).toHaveAttribute('data-level', '2')
-  await expect(page.getByTestId('level-up')).toHaveText('Level 2!')
-  await expect(page.getByTestId('stars')).toHaveAttribute('data-stars', '5')
-
-  await page.getByTestId('placeholder-game').click({ position: { x: 10, y: 10 } })
-  await expect(page.getByTestId('stars')).toHaveAttribute('data-stars', '0')
-  await expect(page.getByTestId('level-badge')).toHaveAttribute('data-level', '2')
-  await expect(page.getByTestId('feedback')).toHaveAttribute('data-kind', 'encourage')
-})
-
-test('meeting the goal shows round complete; continuing keeps the level', async ({ page }) => {
-  await page.goto('/')
-  await page.getByTestId('card-spell').click() // goal: 5
-  for (let i = 0; i < 5; i++) await page.getByTestId('target').click()
-
-  await expect(page.getByTestId('round-complete')).toBeVisible()
-  await page.getByTestId('round-complete').click()
-  await expect(page.getByTestId('round-complete')).toBeHidden()
-  await expect(page.getByTestId('progress')).toHaveText('0 / 5')
-  await expect(page.getByTestId('level-badge')).toHaveAttribute('data-level', '2')
-})
-
-test('round complete dismisses itself after 3 seconds', async ({ page }) => {
-  await page.goto('/')
-  await page.getByTestId('card-spell').click()
-  for (let i = 0; i < 5; i++) await page.getByTestId('target').click()
-  await expect(page.getByTestId('round-complete')).toBeVisible()
-  await expect(page.getByTestId('round-complete')).toBeHidden({ timeout: 5000 })
-})
+// Level-up and round-complete flows are tested per game in e2e/stage*.spec.ts.
