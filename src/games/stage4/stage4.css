@@ -1,14 +1,16 @@
 /* === STAGE 4: keyboard game animations === */
 
-/* A critter springs out from behind the key, arcs to one side and fades. --dx sets the side. */
+/* A critter springs out from behind the key, arcs over its edge and lands beside it.
+   --dx: where it lands sideways; --up: how high the arc goes; --spin: a little tilt. */
 @keyframes s4-critter-burst {
-  0% { transform: translate(-50%, 0) scale(0.2) rotate(0); opacity: 0; }
-  15% { opacity: 1; }
-  45% { transform: translate(calc(-50% + var(--dx, 0px) * 0.7), -75%) scale(1.1) rotate(calc(var(--spin, 0deg) * 0.5)); opacity: 1; }
-  75% { transform: translate(calc(-50% + var(--dx, 0px)), -60%) scale(1) rotate(var(--spin, 0deg)); opacity: 1; }
-  100% { transform: translate(calc(-50% + var(--dx, 0px) * 1.1), -40%) scale(0.9) rotate(var(--spin, 0deg)); opacity: 0; }
+  0% { transform: translate(-50%, -50%) scale(0.2) rotate(0); opacity: 0; }
+  12% { opacity: 1; }
+  45% { transform: translate(calc(-50% + var(--dx, 0px) * 0.55), calc(-50% - var(--up, 120px))) scale(1.1) rotate(calc(var(--spin, 0deg) * 0.5)); opacity: 1; }
+  72% { transform: translate(calc(-50% + var(--dx, 0px)), -50%) scale(1) rotate(var(--spin, 0deg)); opacity: 1; }
+  88% { transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% - 14px)) scale(1) rotate(0); opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx, 0px)), -50%) scale(0.85) rotate(0); opacity: 0; }
 }
-.s4-critter-burst { animation: s4-critter-burst 1.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.s4-critter-burst { animation: s4-critter-burst 1.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
 /* A new key or letter tile drops in with a little bounce. */
 @keyframes s4-pop-in {
@@ -37,7 +39,7 @@
 /* Whole-word celebration: tiles hop in a wave (stagger with animation-delay). */
 @keyframes s4-hop {
   0%, 100% { transform: translateY(0) scale(1); }
-  40% { transform: translateY(-34px) scale(1.12) rotate(-4deg); }
+  40% { transform: translateY(-18px) scale(1.1) rotate(-4deg); }
   70% { transform: translateY(4px) scale(0.98); }
 }
 .s4-hop { animation: s4-hop 0.6s ease-in-out 2 both; }

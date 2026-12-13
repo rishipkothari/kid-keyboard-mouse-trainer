@@ -60,7 +60,10 @@ export function useGameKeys(onKey: (key: string) => void, paused: boolean): void
 
   useEffect(() => {
     const handle = (e: KeyboardEvent) => {
-      if (NO_DEFAULT.has(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) e.preventDefault()
+      // Arrows never scroll. Space and Enter are kept from scrolling or pressing a focused
+      // button during play, but work normally on the round-complete overlay.
+      const shortcut = e.ctrlKey || e.metaKey || e.altKey
+      if (NO_DEFAULT.has(e.key) && !shortcut && (e.key.startsWith('Arrow') || !pausedRef.current)) e.preventDefault()
       if (e.repeat || pausedRef.current) return
       const key = keyFromEvent(e)
       if (key) onKeyRef.current(key)

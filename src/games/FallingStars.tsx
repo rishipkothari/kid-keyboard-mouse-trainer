@@ -217,7 +217,7 @@ export function FallingStars({ level, onSuccess, onMiss, paused }: GameProps) {
             data-word={w.word}
             data-typed={w.typed}
           >
-            <Sprite name="star" size={58} animated />
+            <Sprite name="star" size={64} animated />
             <div
               className={`mt-1 flex gap-1 rounded-2xl bg-(--surface) px-3 py-1.5 text-[clamp(2rem,6vh,3.2rem)] leading-none font-extrabold text-(--text) shadow-xl ${
                 active ? 'ring-4 ring-(--accent)' : 'opacity-90'
