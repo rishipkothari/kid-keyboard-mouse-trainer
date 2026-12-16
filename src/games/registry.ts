@@ -10,10 +10,12 @@ import { CatchTheBee } from './CatchTheBee'
 import { KeyCritters } from './KeyCritters'
 import { SpellTheWord } from './SpellTheWord'
 import { FallingStars } from './FallingStars'
+import { ArrowPath } from './ArrowPath'
+import { ArrowPick } from './ArrowPick'
 import type { SpriteName, ThemeName } from '../themes/themes'
 import type { GameProps } from './types'
 
-export type GameId = 'touch' | 'firefly' | 'balloon' | 'animal' | 'monster' | 'climb' | 'bee' | 'keys' | 'spell' | 'stars'
+export type GameId = 'touch' | 'firefly' | 'balloon' | 'animal' | 'monster' | 'climb' | 'bee' | 'keys' | 'spell' | 'stars' | 'arrows' | 'pick'
 
 export interface GameDef {
   id: GameId
@@ -88,6 +90,27 @@ export const GAMES: GameDef[] = [
   // Words take longer than single catches, so a level is 5 words.
   { id: 'spell', title: 'Spell the Word', skill: 'Type a word', device: 'keyboard', goal: 5, counter: 'star', component: SpellTheWord },
   { id: 'stars', title: 'Falling Stars', skill: 'Type fast', device: 'keyboard', goal: 10, counter: 'star', component: FallingStars },
+  // Arrow keys: hop a critter to its treat, then move a highlight and press Enter to choose, like a menu.
+  {
+    id: 'arrows',
+    title: 'Arrow Path',
+    themeTitles: { forest: 'Bunny Path', space: 'Alien Path', farm: 'Piglet Path' },
+    skill: 'Arrow keys',
+    device: 'keyboard',
+    goal: 10,
+    counter: 'treat',
+    component: ArrowPath,
+  },
+  {
+    id: 'pick',
+    title: 'Arrow Pick',
+    themeTitles: { forest: 'Pick in the Forest', space: 'Pick in Space', farm: 'Pick on the Farm' },
+    skill: 'Arrow keys and Enter',
+    device: 'keyboard',
+    goal: 10,
+    counter: 'pickCard',
+    component: ArrowPick,
+  },
 ]
 
 /** The game's title in a theme, e.g. "Touch the Comet" in space. */

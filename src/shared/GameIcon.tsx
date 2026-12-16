@@ -96,6 +96,34 @@ function Icon({ id }: { id: GameId }) {
           <text x="40" y="74" fontSize="12" fontWeight="800" textAnchor="middle" fill="currentColor">sun</text>
         </>
       )
+    case 'arrows':
+      return (
+        <>
+          {/* the inverted-T arrow keys, the right arrow lit */}
+          <rect x="29" y="14" width="22" height="22" rx="5" {...stroke} />
+          <rect x="4" y="40" width="22" height="22" rx="5" {...stroke} />
+          <rect x="29" y="40" width="22" height="22" rx="5" {...stroke} />
+          <rect x="54" y="40" width="22" height="22" rx="5" fill="var(--accent)" />
+          <path d="M40 30 V20 M35 25 L40 20 L45 25" {...stroke} strokeWidth={2.5} />
+          <path d="M21 51 H9 M14 46 L9 51 L14 56" {...stroke} strokeWidth={2.5} />
+          <path d="M40 46 V56 M35 51 L40 56 L45 51" {...stroke} strokeWidth={2.5} />
+          <path d="M59 51 H71 M66 46 L71 51 L66 56" stroke="var(--accent-text)" strokeWidth={3} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M14 72 Q40 64 66 72" {...stroke} strokeDasharray="3 5" />
+        </>
+      )
+    case 'pick':
+      return (
+        <>
+          {/* a grid of pictures, one in the highlight box */}
+          {[14, 40].map((y) =>
+            [8, 30, 52].map((x) => <rect key={`${x}-${y}`} x={x} y={y} width="18" height="18" rx="4" fill="currentColor" opacity="0.3" />),
+          )}
+          <rect x="27" y="11" width="24" height="24" rx="6" stroke="var(--accent)" strokeWidth="4" fill="none" />
+          <circle cx="39" cy="23" r="5" fill="var(--accent)" />
+          <rect x="22" y="64" width="36" height="12" rx="4" {...stroke} />
+          <text x="40" y="73.5" fontSize="8" fontWeight="900" textAnchor="middle" fill="currentColor">Enter</text>
+        </>
+      )
   }
 }
 
