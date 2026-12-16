@@ -1,6 +1,6 @@
 # Kids Computer Skills Suite
 
-A static web app of 9 mini-games that teach mouse and keyboard basics to children as young as 3. Spec: `docs/PRD.md` (build stages in section 9). Stack, decisions and setup checklist: `docs/stack.md`.
+A static web app of 10 mini-games that teach mouse and keyboard basics to children as young as 3. Spec: `docs/PRD.md` (build stages in section 9). Stack, decisions and setup checklist: `docs/stack.md`.
 
 ## Commands
 
@@ -23,7 +23,7 @@ Run `npm run check` and fix every failure before committing. At the end of each 
 - No dependencies beyond React, Tailwind, Playwright and the template's dev tools without asking first (including icon libraries).
 - No external assets: no image files, audio files or CDN resources. Graphics are inline SVG React components; sounds are Web Audio API oscillators.
 - Create the `AudioContext` inside an event handler or effect, never at module load.
-- No router, server code or storage. Navigation is `useState` in `App.tsx`.
+- No router or server code. Navigation is `useState` in `App.tsx`. The only stored data is the sticker book (one localStorage key, in `src/shared/stickers.tsx`); add no other storage without asking.
 - Keep the tool versions the template installed (TypeScript 7, Vite 8, React 19; `@playwright/test` pinned to the cloud's preinstalled Chromium). Don't upgrade majors without asking.
 - Keep game logic in plain components and functions, independent of Vite specifics.
 - Only change what the current build stage covers.

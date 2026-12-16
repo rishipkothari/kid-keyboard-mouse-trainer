@@ -1,0 +1,63 @@
+/* Climb the Tree: wheel hint, climbing wiggle, friend's cheer and sparkles. Class names start with climb-. */
+
+/* The hint's wheel ridges roll the way to scroll, over and over. */
+.climb-wheel-roll-up {
+  animation: climb-roll 0.7s linear infinite reverse;
+}
+.climb-wheel-roll {
+  animation: climb-roll 0.7s linear infinite;
+}
+@keyframes climb-roll {
+  from { transform: translateY(0); }
+  to { transform: translateY(10px); }
+}
+.climb-wheel-glow {
+  animation: climb-glow 1s ease-in-out infinite;
+}
+@keyframes climb-glow {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+.climb-arrow {
+  animation: climb-arrow 1s ease-in-out infinite;
+}
+@keyframes climb-arrow {
+  0% { transform: translateY(-8px); opacity: 0.2; }
+  60% { transform: translateY(6px); opacity: 1; }
+  100% { transform: translateY(10px); opacity: 0; }
+}
+.climb-arrow-up {
+  animation: climb-arrow-up 1s ease-in-out infinite;
+}
+@keyframes climb-arrow-up {
+  0% { transform: translateY(8px); opacity: 0.2; }
+  60% { transform: translateY(-6px); opacity: 1; }
+  100% { transform: translateY(-10px); opacity: 0; }
+}
+.climb-hint {
+  animation: climb-hint-in 0.35s ease-out both;
+}
+@keyframes climb-hint-in {
+  from { transform: scale(0.6); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* The friend at the top jumps and cheers. */
+.climb-cheer {
+  animation: climb-cheer 0.5s ease-in-out 3;
+  transform-origin: 50% 100%;
+}
+@keyframes climb-cheer {
+  0%, 100% { transform: translateY(0) scale(1); }
+  40% { transform: translateY(-22%) scale(1.06, 0.96); }
+}
+
+/* Sparkles burst out from the climber. */
+.climb-sparkle {
+  animation: climb-sparkle 0.9s ease-out both;
+}
+@keyframes climb-sparkle {
+  0% { transform: translate(0, 0) scale(0.3) rotate(0); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(1.1) rotate(90deg); opacity: 0; }
+}

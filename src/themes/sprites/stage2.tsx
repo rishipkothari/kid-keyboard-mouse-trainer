@@ -1,4 +1,4 @@
-// === SPRITES: Stage 2: Follow the Firefly (target), Pop the Balloon (balloon), Wake the Animal (animal) ===
+// === SPRITES: Stage 2: Follow the Firefly (target), the balloon (stickers and treats), Wake the Animal (animal) ===
 // Per-theme art for this stage's sprite names. Merged into each theme in themes.ts.
 // The art lives in ./stage2/: fliers (target), balloons and sleepy animals.
 import type { SpriteSet } from '../themes'

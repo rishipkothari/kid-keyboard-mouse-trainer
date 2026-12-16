@@ -1,0 +1,81 @@
+/* === STAGE 8: arrow-key game animations === */
+
+/* On-screen keys: pressed keys sink; a hinted key breathes with a soft glow. */
+.s8-key { transition: transform 0.08s ease-out, background-color 0.08s; }
+.s8-key-down { transform: translateY(6px); }
+@keyframes s8-key-glow {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent); }
+  50% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--accent) 55%, transparent), 0 0 28px 8px var(--accent); }
+}
+.s8-key-glow { animation: s8-key-glow 1.4s ease-in-out infinite; }
+
+/* The critter slides cell to cell; its body hops while it goes. */
+.s8-mover { transition: transform 0.26s cubic-bezier(0.34, 1.3, 0.64, 1); }
+@keyframes s8-hop {
+  0% { transform: translateY(0) scale(1, 1); }
+  15% { transform: translateY(0) scale(1.08, 0.9); }
+  50% { transform: translateY(-28%) scale(0.94, 1.08); }
+  85% { transform: translateY(0) scale(1.08, 0.92); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+.s8-hop { animation: s8-hop 0.3s ease-out; transform-origin: 50% 90%; }
+
+/* A tiny bonk against an edge or obstacle: a nudge that way and back (--bx / --by). */
+@keyframes s8-bonk {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  30% { transform: translate(var(--bx, 0), var(--by, 0)) rotate(-6deg); }
+  60% { transform: translate(0, 0) rotate(5deg); }
+  80% { transform: rotate(-2deg); }
+}
+.s8-bonk { animation: s8-bonk 0.36s ease-in-out; }
+
+/* The eaten treat: a munch, then gone. */
+@keyframes s8-eat {
+  0% { transform: scale(1); opacity: 1; }
+  40% { transform: scale(1.2) rotate(-8deg); opacity: 1; }
+  100% { transform: scale(0) rotate(20deg); opacity: 0; }
+}
+.s8-eat { animation: s8-eat 0.45s ease-in both; }
+
+/* A new treat or obstacle drops in. */
+@keyframes s8-pop {
+  0% { transform: scale(0); opacity: 0; }
+  70% { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.s8-pop { animation: s8-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.s8-pop-late { animation: s8-pop 0.4s 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+
+/* The treat bobs gently so it is easy to spot. */
+@keyframes s8-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7%); }
+}
+.s8-bob { animation: s8-bob 1.6s ease-in-out infinite; }
+
+/* Arrow Pick: the highlight glides between pictures. */
+.s8-highlight { transition: transform 0.22s cubic-bezier(0.34, 1.2, 0.64, 1); }
+
+/* The right picture bounces for joy. */
+@keyframes s8-bounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  30% { transform: translateY(-18%) scale(1.08); }
+  55% { transform: translateY(0) scale(0.96, 1.04); }
+  75% { transform: translateY(-6%) scale(1.02); }
+}
+.s8-bounce { animation: s8-bounce 0.7s ease-out; }
+
+/* A wrong picture shakes its head: "not me". */
+@keyframes s8-no {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-9deg); }
+  40% { transform: rotate(8deg); }
+  60% { transform: rotate(-6deg); }
+  80% { transform: rotate(4deg); }
+}
+.s8-no { animation: s8-no 0.5s ease-in-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .s8-key-glow, .s8-bob { animation: none; }
+  .s8-mover, .s8-highlight { transition: none; }
+}

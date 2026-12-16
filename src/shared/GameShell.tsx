@@ -1,12 +1,18 @@
 // === GAME SHELL ===
-// Wraps every game: HUD, scoring, difficulty, sounds, messages and the round-complete overlay.
-// The level carries over between rounds of the same game; leaving to home resets it.
+// Wraps every game: HUD, scoring, levels, sounds, messages and the end-of-game treat.
+// Each level is `game.goal` successes. Levels 1 and 2 end with a break: go on to the next level, or go home
+// by way of the treat (present, bubbles, a sticker). Level 3 ends the game with the treat. Playing again
+// starts over at level 1.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAudio } from '../audio/useAudio'
-import type { GameDef } from '../games/registry'
+import { gameTitle, type GameDef } from '../games/registry'
+import { Scenery } from '../themes/Scenery'
+import { useTheme } from '../themes/ThemeContext'
+import { Celebration } from './Celebration'
 import { Feedback, type FeedbackMessage } from './Feedback'
 import { Hud } from './Hud'
-import { RoundComplete } from './RoundComplete'
+import { LevelBreak } from './LevelBreak'
+import { BURST_MS, SuccessBursts, type BurstAt } from './SuccessBurst'
 import { ENCOURAGEMENT, SUCCESS, pick, useDifficulty } from './useDifficulty'
 
 const MESSAGE_MS = 1200
@@ -14,7 +20,7 @@ const LEVEL_MESSAGE_MS = 1600
 
 interface Props {
   game: GameDef
-  /** True while the round-complete overlay shows */
+  /** True while the treat shows (App's 'complete' screen) */
   completed: boolean
   onComplete: () => void
   onContinue: () => void
@@ -23,11 +29,14 @@ interface Props {
 
 export function GameShell({ game, completed, onComplete, onContinue, onHome }: Props) {
   const audio = useAudio()
-  const difficulty = useDifficulty()
-  const { recordSuccess, recordMiss } = difficulty
+  const theme = useTheme()
+  const difficulty = useDifficulty(game.goal)
+  const { recordSuccess, nextLevel, restart } = difficulty
   const [round, setRound] = useState(0)
-  const [progress, setProgress] = useState(0)
-  const progressRef = useRef(0)
+  /** A finished level 1 or 2 waiting for the child's choice */
+  const [onBreak, setOnBreak] = useState(false)
+  /** The treat came from the break's home button, so it ends at home rather than offering a new game */
+  const [leaving, setLeaving] = useState(false)
   const [message, setMessage] = useState<FeedbackMessage | null>(null)
   const messageId = useRef(0)
 
@@ -46,61 +55,83 @@ export function GameShell({ game, completed, onComplete, onContinue, onHome }: P
     return () => window.clearTimeout(timer)
   }, [message])
 
-  const onSuccess = useCallback(() => {
-    if (progressRef.current >= game.goal) return
-    progressRef.current += 1
-    setProgress(progressRef.current)
+  const mainRef = useRef<HTMLElement>(null)
+  const [bursts, setBursts] = useState<BurstAt[]>([])
+  const burstId = useRef(0)
 
-    const newLevel = recordSuccess()
-    const finished = progressRef.current >= game.goal
-    if (finished) {
-      onComplete() // the overlay plays the big celebration
-    } else if (newLevel) {
-      audio.levelUp()
-    } else {
-      audio.success()
+  const onSuccess = useCallback((at?: { x: number; y: number }) => {
+    const rect = mainRef.current?.getBoundingClientRect()
+    if (rect) {
+      burstId.current += 1
+      const id = burstId.current
+      const x = at ? at.x - rect.left : rect.width / 2
+      const y = at ? at.y - rect.top : rect.height / 2
+      setBursts((list) => [...list.slice(-5), { id, x, y }])
+      window.setTimeout(() => setBursts((list) => list.filter((b) => b.id !== id)), BURST_MS)
     }
-    if (newLevel) {
-      show(`Level ${newLevel}!`, 'level')
-    } else if (!finished) {
+    const outcome = recordSuccess()
+    if (outcome === 'complete') {
+      setMessage(null)
+      onComplete() // the treat plays its own celebration
+    } else if (outcome === 'levelDone') {
+      setMessage(null)
+      setOnBreak(true) // the break plays its own fanfare
+    } else if (outcome === 'progress') {
+      audio.success()
       show(pick(SUCCESS), 'success')
     }
-  }, [audio, game.goal, onComplete, recordSuccess, show])
+  }, [audio, onComplete, recordSuccess, show])
 
   const onMiss = useCallback(
     (text?: string) => {
-      recordMiss()
       audio.miss()
       show(text ?? pick(ENCOURAGEMENT), 'encourage')
     },
-    [audio, recordMiss, show],
+    [audio, show],
   )
 
-  const handleContinue = useCallback(() => {
-    progressRef.current = 0
-    setProgress(0)
+  const continueToNext = useCallback(() => {
+    setOnBreak(false)
+    nextLevel()
+    show(`Level ${difficulty.level + 1}!`, 'level')
+  }, [difficulty.level, nextLevel, show])
+
+  const homeWithTreat = useCallback(() => {
+    setOnBreak(false)
+    setLeaving(true)
+    onComplete()
+  }, [onComplete])
+
+  const playAgain = useCallback(() => {
+    restart()
     setMessage(null)
     setRound((r) => r + 1)
     onContinue()
-  }, [onContinue])
+  }, [onContinue, restart])
 
   const Game = game.component
 
   return (
     <div className="relative flex h-full flex-col">
       <Hud
-        title={game.title}
+        title={gameTitle(game, theme.name)}
         level={difficulty.level}
-        stars={difficulty.stars}
-        progress={progress}
+        progress={difficulty.progress}
         goal={game.goal}
+        counter={game.counter}
+        total={(difficulty.level - 1) * game.goal + difficulty.progress}
         onBack={onHome}
       />
-      <main className="relative flex-1 overflow-hidden">
-        {/* key={round} gives each round a fresh game; the level lives here, so it carries over. */}
-        <Game key={round} level={difficulty.level} onSuccess={onSuccess} onMiss={onMiss} paused={completed} />
+      <main ref={mainRef} className="relative flex-1 overflow-hidden">
+        <Scenery />
+        {/* key={round} gives each new game a fresh board. */}
+        <Game key={round} level={difficulty.level} onSuccess={onSuccess} onMiss={onMiss} paused={completed || onBreak} />
+        <SuccessBursts bursts={bursts} />
         <Feedback message={message} />
-        {completed && <RoundComplete onContinue={handleContinue} onHome={onHome} />}
+        {onBreak && !completed && (
+          <LevelBreak level={difficulty.level} goal={game.goal} counter={game.counter} onNext={continueToNext} onHome={homeWithTreat} />
+        )}
+        {completed && <Celebration object={game.counter} onPlayAgain={leaving ? undefined : playAgain} onHome={onHome} />}
       </main>
     </div>
   )

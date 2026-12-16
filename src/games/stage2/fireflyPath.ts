@@ -118,14 +118,22 @@ export function nextFlight(speed: number, from: Pt, prev: Pick<Flight, 'heading'
   return { segment, heading: unit(sub(segment.p3, segment.p2)) }
 }
 
-/** A quick dash away from the cursor after a catch. */
+/**
+ * A quick dash away from the cursor after a catch. Not fully random: it tries 24 random spots and
+ * takes the one farthest from the cursor, never one closer than MIN_JUMP of the play area to where it was
+ * (unless the area is too small for any), so it always moves somewhere clearly new.
+ */
+export const MIN_JUMP = 0.4
 export function dashAway(from: Pt, cursor: Pt | null, b: Bounds, seconds: number): Flight {
+  const minJump = MIN_JUMP * Math.min(b.maxX - b.minX, b.maxY - b.minY) + 60
   let best = randomPoint(b)
-  let bestScore = -1
-  for (let i = 0; i < 12; i++) {
+  let bestScore = -Infinity
+  for (let i = 0; i < 24; i++) {
     const p = randomPoint(b)
-    // Far from the cursor, and not so close to where it is now that it barely moves.
-    const score = Math.min(cursor ? distance(p, cursor) : 400, 400) + Math.min(distance(p, from), 250) * 0.5
+    const jump = distance(p, from)
+    const away = Math.min(cursor ? distance(p, cursor) : 400, 400)
+    // Far enough to be a real move counts most; then far from the cursor; then a longer jump.
+    const score = (jump >= minJump ? 1000 : 0) + away + Math.min(jump, 250) * 0.5
     if (score > bestScore) {
       best = p
       bestScore = score

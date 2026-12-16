@@ -13,21 +13,28 @@ export type ThemeAssignment = Record<GameId, ThemeName>
 
 /**
  * A random theme for each game, re-rolled every time Random is picked.
- * Themes are dealt out evenly (3/3/3 for 9 games) and shuffled, so the mix always shows every theme.
+ * Themes are dealt out evenly (4/3/3 for 10 games) and shuffled, so the mix always shows every theme.
  */
 function shuffleThemes(): ThemeAssignment {
-  const offset = Math.floor(Math.random() * THEME_ORDER.length) // which themes get the extra games
-  const deck = GAMES.map((_, i) => THEME_ORDER[(i + offset) % THEME_ORDER.length])
-  for (let i = deck.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[deck[i], deck[j]] = [deck[j], deck[i]]
+  const out: Partial<ThemeAssignment> = {}
+  // Deal each home section separately, so every section shows all three themes.
+  for (const device of ['mouse', 'keyboard'] as const) {
+    const games = GAMES.filter((g) => g.device === device)
+    const offset = Math.floor(Math.random() * THEME_ORDER.length) // which themes get the extra games
+    const deck = games.map((_, i) => THEME_ORDER[(i + offset) % THEME_ORDER.length])
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1))
+      ;[deck[i], deck[j]] = [deck[j], deck[i]]
+    }
+    games.forEach((g, i) => (out[g.id] = deck[i]))
   }
-  return Object.fromEntries(GAMES.map((g, i) => [g.id, deck[i]])) as ThemeAssignment
+  return out as ThemeAssignment
 }
 
 function App() {
   const [nav, setNav] = useState<Nav>({ screen: 'home' })
   const [choice, setChoice] = useState<ThemeChoice>('forest')
+  const [section, setSection] = useState<'mouse' | 'keyboard'>('mouse')
   const [assignment, setAssignment] = useState<ThemeAssignment>(shuffleThemes)
 
   // Start audio on the first click or key press (browser autoplay rules).
@@ -72,6 +79,8 @@ function App() {
             themeForGame={themeForGame}
             onChooseTheme={chooseTheme}
             onPlay={(gameId) => setNav({ screen: 'game', gameId })}
+            section={section}
+            onSection={setSection}
           />
         ) : (
           <GameShell

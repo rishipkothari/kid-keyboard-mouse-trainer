@@ -133,7 +133,9 @@ function FireflyGame({ level, onSuccess, paused, moving }: GameProps & { moving:
       setLit(true)
       setCaught((n) => n + 1)
       later(() => setLit(false), LIT_MS)
-      onSuccess()
+      // Burst on the friend where it was caught (before it dashes away).
+      const box = boxRef.current?.getBoundingClientRect()
+      onSuccess(box ? { x: box.left + pos.current.x, y: box.top + pos.current.y } : undefined)
     }
 
     const el = flierRef.current

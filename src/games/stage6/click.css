@@ -1,0 +1,143 @@
+/* === Click the Frog / Catch the Leaf: idle motion, click reactions, speech bubbles === */
+
+/* A new friend pops in. */
+.c6-appear {
+  animation: c6-appear 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+@keyframes c6-appear {
+  0% { transform: scale(0.2); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* Idle: the still friend breathes; the moving one bobs (and the leaf sways). */
+.c6-idle {
+  animation: c6-breathe 2.6s ease-in-out infinite;
+  transform-origin: 50% 90%;
+}
+@keyframes c6-breathe {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.03, 0.97); }
+}
+.c6-float {
+  animation: c6-bob 1.6s ease-in-out infinite;
+}
+.c6-float-hop {
+  animation-duration: 0.5s; /* farm animals trot */
+}
+.c6-float-spin {
+  animation: c6-sway 2.4s ease-in-out infinite;
+}
+@keyframes c6-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes c6-sway {
+  0%, 100% { transform: rotate(-10deg) translateY(0); }
+  50% { transform: rotate(10deg) translateY(-6px); }
+}
+
+/* Farm animals: squash, jump, land. */
+.c6-react-hop {
+  animation: c6-hop 0.65s ease-out;
+  transform-origin: 50% 95%;
+}
+@keyframes c6-hop {
+  0% { transform: translateY(0) scale(1, 1); }
+  15% { transform: translateY(0) scale(1.15, 0.82); }
+  45% { transform: translateY(-38%) scale(0.92, 1.1); }
+  75% { transform: translateY(0) scale(1.12, 0.88); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+
+/* The frog hops off its lily pad and lands back on it; the pad ripples. */
+.c6-body,
+.c6-pad {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.c6-react-frog .c6-body {
+  animation: c6-hop 0.65s ease-out;
+}
+.c6-react-frog .c6-pad {
+  animation: c6-ripple 0.65s ease-out;
+  transform-origin: 50% 50%;
+}
+@keyframes c6-ripple {
+  0%, 60% { transform: scale(1); }
+  75% { transform: scale(1.08, 0.9); }
+  100% { transform: scale(1); }
+}
+
+/* The leaf twirls round. */
+.c6-react-spin {
+  animation: c6-spin 0.65s ease-in-out;
+}
+@keyframes c6-spin {
+  0% { transform: rotate(0) scale(1); }
+  50% { transform: rotate(200deg) scale(1.2); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+/* The planet wobbles and flashes bright. */
+.c6-react-wobble {
+  animation: c6-wobble 0.65s ease-out;
+}
+@keyframes c6-wobble {
+  0% { transform: rotate(0) scale(1); filter: brightness(1); }
+  15% { transform: rotate(-16deg) scale(1.15); filter: brightness(1.6); }
+  35% { transform: rotate(14deg) scale(1.1); filter: brightness(1.35); }
+  55% { transform: rotate(-9deg) scale(1.05); filter: brightness(1.15); }
+  75% { transform: rotate(5deg) scale(1); }
+  100% { transform: rotate(0) scale(1); filter: brightness(1); }
+}
+
+/* The UFO lifts a little and flashes its beam; its lights blink all the time. */
+.c6-react-beam {
+  animation: c6-lift 0.65s ease-out;
+}
+@keyframes c6-lift {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-10%); }
+}
+.c6-react-beam .c6-beam {
+  animation: c6-beam 0.65s ease-out;
+}
+@keyframes c6-beam {
+  0% { opacity: 0; }
+  15% { opacity: 0.85; }
+  30% { opacity: 0.4; }
+  45% { opacity: 0.85; }
+  100% { opacity: 0; }
+}
+.c6-light {
+  animation: c6-blink 1s ease-in-out infinite;
+}
+@keyframes c6-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+/* "Ribbit!", "Moo!"... pops up above the friend. */
+.c6-bubble {
+  animation: c6-bubble 0.65s ease-out both;
+}
+@keyframes c6-bubble {
+  0% { transform: translateX(-50%) translateY(10px) scale(0.4); opacity: 0; }
+  25% { transform: translateX(-50%) translateY(0) scale(1.1); opacity: 1; }
+  80% { transform: translateX(-50%) translateY(-6px) scale(1); opacity: 1; }
+  100% { transform: translateX(-50%) translateY(-12px) scale(1); opacity: 0; }
+}
+
+/* Everything holds still while the shell shows a break. */
+.c6-paused,
+.c6-paused * {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c6-idle,
+  .c6-float,
+  .c6-light {
+    animation: none;
+  }
+}

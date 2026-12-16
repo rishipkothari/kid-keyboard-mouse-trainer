@@ -153,7 +153,7 @@ export function WakeTheAnimal({ level, onSuccess, onMiss, paused }: GameProps) {
     }
   }, timed && !paused)
 
-  const wake = (id: number) => {
+  const wake = (id: number, at: { x: number; y: number }) => {
     updateAnimal(id, (a) => ({ ...a, awake: true }))
     const s = current.current
     if (s.animals.every((a) => a.awake)) {
@@ -163,7 +163,7 @@ export function WakeTheAnimal({ level, onSuccess, onMiss, paused }: GameProps) {
         if (current.current.id === setId) freshSet()
       }, NEXT_SET_MS)
     }
-    onSuccess()
+    onSuccess(at)
   }
 
   const handleClick = (animal: Animal, e: MouseEvent<HTMLButtonElement>) => {
@@ -175,7 +175,8 @@ export function WakeTheAnimal({ level, onSuccess, onMiss, paused }: GameProps) {
       // Second click of a double-click: wake up!
       cancel(pending.current.get(animal.id))
       pending.current.delete(animal.id)
-      wake(animal.id)
+      const r = e.currentTarget.getBoundingClientRect()
+      wake(animal.id, { x: r.left + r.width / 2, y: r.top + r.height / 2 })
     } else if (e.detail === 1) {
       // Maybe the start of a double-click; if no second click comes, it was a single click.
       cancel(pending.current.get(animal.id))

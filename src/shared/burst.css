@@ -1,0 +1,31 @@
+/* === Success burst: ring + sparks, centered on the burst's spot === */
+.burst-ring {
+  left: -40px;
+  top: -40px;
+  width: 80px;
+  height: 80px;
+  animation: burst-ring 0.6s ease-out both;
+}
+.burst-ring-2 {
+  animation-delay: 0.08s;
+}
+@keyframes burst-ring {
+  0% { transform: scale(0.2); opacity: 1; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+.burst-spark {
+  left: 0;
+  top: 0;
+  animation: burst-spark 0.8s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+@keyframes burst-spark {
+  0% { transform: translate(-50%, -50%) scale(1.2) rotate(0); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.3) rotate(160deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .burst-ring,
+  .burst-spark {
+    animation-duration: 0.01s;
+  }
+}
