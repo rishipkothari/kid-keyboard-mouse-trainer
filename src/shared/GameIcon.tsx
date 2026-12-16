@@ -81,6 +81,31 @@ function Icon({ id }: { id: GameId }) {
           <text x="40" y="47" fontSize="28" fontWeight="900" textAnchor="middle" fill="var(--accent-text)">A</text>
         </>
       )
+    case 'drops':
+      return (
+        <>
+          {/* a leaf with a letter, drifting down */}
+          <path d="M14 14 Q20 20 24 26" {...stroke} strokeOpacity="0.4" strokeDasharray="3 5" />
+          <path d="M44 6 Q68 24 64 46 Q60 64 44 72 Q28 64 24 46 Q20 24 44 6 Z" fill="var(--accent)" transform="rotate(-10 44 40)" />
+          <text x="44" y="52" fontSize="28" fontWeight="900" textAnchor="middle" fill="var(--accent-text)">A</text>
+          <path d="M18 74 H70" {...stroke} strokeOpacity="0.5" />
+        </>
+      )
+    case 'peekaboo':
+      return (
+        <>
+          {/* a critter peeking out of a hole with a letter sign */}
+          <ellipse cx="33" cy="12" rx="4" ry="10" fill="currentColor" opacity="0.9" />
+          <ellipse cx="47" cy="12" rx="4" ry="10" fill="currentColor" opacity="0.9" />
+          <circle cx="40" cy="26" r="13" fill="currentColor" opacity="0.9" />
+          <circle cx="35" cy="24" r="2.5" fill="var(--accent-text)" />
+          <circle cx="45" cy="24" r="2.5" fill="var(--accent-text)" />
+          <rect x="22" y="34" width="36" height="28" rx="6" fill="var(--accent)" />
+          <text x="40" y="56" fontSize="22" fontWeight="900" textAnchor="middle" fill="var(--accent-text)">B</text>
+          <path d="M8 66 Q40 52 72 66 Q40 80 8 66 Z" fill="currentColor" opacity="0.35" />
+          <path d="M10 66 Q40 76 70 66" {...stroke} />
+        </>
+      )
     case 'spell':
       return (
         <>
