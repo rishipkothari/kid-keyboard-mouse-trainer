@@ -101,6 +101,19 @@ export const sounds = {
     note(300, 0, 0.35, { slideTo: 1200, gain: 0.12 })
     shimmer(0.3, 10)
   },
+  /** A soft tick for each rung climbed, a little higher as the climber goes up. */
+  rung(step: number): void {
+    const f = 520 * Math.pow(2, Math.min(step, 16) / 16)
+    note(f, 0, 0.09, { type: 'triangle', gain: 0.12, slideTo: f * 1.15 })
+  },
+  /** A small downward slide: slipping down one rung. */
+  slip(): void {
+    note(480, 0, 0.16, { slideTo: 330, gain: 0.07 })
+  },
+  /** A long "wheee" sliding back down to the ground. */
+  whee(): void {
+    note(1000, 0, 0.7, { slideTo: 320, gain: 0.07, type: 'triangle' })
+  },
   /** Full celebratory sequence for finishing a round. */
   complete(): void {
     const run = [C5, E5, G5, C6, E6, G6]

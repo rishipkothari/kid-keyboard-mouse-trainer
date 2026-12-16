@@ -52,6 +52,17 @@ function Icon({ id }: { id: GameId }) {
           <ellipse cx="40" cy="52" rx="12" ry="7" fill="currentColor" />
         </>
       )
+    case 'climb':
+      return (
+        <>
+          {/* a ladder, with a mouse wheel and an up arrow beside it */}
+          <path d="M18 74 V8 M38 74 V8" {...stroke} />
+          <path d="M18 18 H38 M18 32 H38 M18 46 H38 M18 60 H38" {...stroke} strokeWidth={4} stroke="var(--accent)" />
+          <rect x="50" y="34" width="22" height="36" rx="11" {...stroke} />
+          <rect x="58" y="40" width="6" height="12" rx="3" fill="var(--accent)" />
+          <path d="M61 26 V8 M54 15 L61 8 L68 15" {...stroke} />
+        </>
+      )
     case 'bee':
       return (
         <>

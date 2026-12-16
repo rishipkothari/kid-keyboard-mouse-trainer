@@ -1,5 +1,5 @@
 // === HOME SCREEN ===
-// Title, theme picker and the grid of 9 game cards.
+// Title, theme picker and the grid of 10 game cards.
 import { useState, type CSSProperties } from 'react'
 import { useAudio } from '../audio/useAudio'
 import { GAMES, gameTitle, type GameId } from '../games/registry'

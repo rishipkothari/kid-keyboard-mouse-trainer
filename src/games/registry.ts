@@ -1,10 +1,11 @@
 // === GAME REGISTRY ===
-// The 9 games in teaching order. Each game lives in its own file.
+// The 10 games in teaching order. Each game lives in its own file.
 import type { ComponentType } from 'react'
 import { FollowTheFirefly, TouchTheFirefly } from './FollowTheFirefly'
 import { PopTheBalloon } from './PopTheBalloon'
 import { WakeTheAnimal } from './WakeTheAnimal'
 import { FeedTheMonster } from './FeedTheMonster'
+import { ScrollClimb } from './ScrollClimb'
 import { CatchTheBee } from './CatchTheBee'
 import { KeyCritters } from './KeyCritters'
 import { SpellTheWord } from './SpellTheWord'
@@ -12,7 +13,7 @@ import { FallingStars } from './FallingStars'
 import type { SpriteName, ThemeName } from '../themes/themes'
 import type { GameProps } from './types'
 
-export type GameId = 'touch' | 'firefly' | 'balloon' | 'animal' | 'monster' | 'bee' | 'keys' | 'spell' | 'stars'
+export type GameId = 'touch' | 'firefly' | 'balloon' | 'animal' | 'monster' | 'climb' | 'bee' | 'keys' | 'spell' | 'stars'
 
 export interface GameDef {
   id: GameId
@@ -62,6 +63,17 @@ export const GAMES: GameDef[] = [
     component: WakeTheAnimal,
   },
   { id: 'monster', title: 'Feed the Monster', skill: 'Drag and drop', device: 'mouse', goal: 10, counter: 'food', component: FeedTheMonster },
+  // Scrolling on its own first (wheel only, no clicking), before Catch the Bee mixes it with aiming.
+  {
+    id: 'climb',
+    title: 'Climb the Tree',
+    themeTitles: { space: 'Climb to the Rocket', farm: 'Climb the Barn' },
+    skill: 'Scroll the wheel',
+    device: 'mouse',
+    goal: 10,
+    counter: 'critter',
+    component: ScrollClimb,
+  },
   { id: 'bee', title: 'Catch the Bee', skill: 'Aim and scroll', device: 'mouse', goal: 10, counter: 'bee', component: CatchTheBee },
   {
     id: 'keys',
