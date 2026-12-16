@@ -158,6 +158,8 @@ function Icon({ id }: { id: GameId }) {
           <path d="M24 76 V44 A16 16 0 0 1 56 44 V76" {...stroke} />
           <circle cx="49" cy="60" r="3" fill="currentColor" />
           <rect x="62" y="48" width="12" height="16" rx="2" fill="currentColor" opacity="0.6" />
+        </>
+      )
     case 'arrows':
       return (
         <>

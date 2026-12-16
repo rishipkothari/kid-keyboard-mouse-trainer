@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { openCard } from './levels.js'
 
 const MOUSE_IDS = ['touch', 'firefly', 'click', 'clickmove', 'animal', 'monster', 'climb', 'bee']
-const KEYBOARD_IDS = ['keys', 'spell', 'stars']
+const KEYBOARD_IDS = ['keys', 'drops', 'peekaboo', 'spell', 'stars', 'count', 'code', 'arrows', 'pick']
 const GAME_IDS = [...MOUSE_IDS, ...KEYBOARD_IDS]
 
 /** Collect console errors and page crashes; each test asserts there are none. */

@@ -1,5 +1,5 @@
 // === GAME REGISTRY ===
-// The 10 games in teaching order. Each game lives in its own file.
+// The games in teaching order, mouse then keyboard (the home screen shows one section at a time). Each game lives in its own file.
 import type { ComponentType } from 'react'
 import { FollowTheFirefly, TouchTheFirefly } from './FollowTheFirefly'
 import { CatchTheFriend, ClickTheFriend } from './ClickGames'
@@ -12,22 +12,31 @@ import { SpellTheWord } from './SpellTheWord'
 import { FallingStars } from './FallingStars'
 import { LetterDrops } from './LetterDrops'
 import { PeekabooKeys } from './PeekabooKeys'
-import type { SpriteName, ThemeName } from '../themes/themes'
-import type { GameProps } from './types'
-
-export type GameId = 'touch' | 'firefly' | 'click' | 'clickmove' | 'animal' | 'monster' | 'climb' | 'bee' | 'keys' | 'drops' | 'peekaboo' | 'spell' | 'stars'
 import { CountAndPress } from './CountAndPress'
 import { NumberCode } from './NumberCode'
-import type { SpriteName, ThemeName } from '../themes/themes'
-import type { GameProps } from './types'
-
-export type GameId = 'touch' | 'firefly' | 'balloon' | 'animal' | 'monster' | 'climb' | 'bee' | 'keys' | 'spell' | 'stars' | 'count' | 'code'
 import { ArrowPath } from './ArrowPath'
 import { ArrowPick } from './ArrowPick'
 import type { SpriteName, ThemeName } from '../themes/themes'
 import type { GameProps } from './types'
 
-export type GameId = 'touch' | 'firefly' | 'balloon' | 'animal' | 'monster' | 'climb' | 'bee' | 'keys' | 'spell' | 'stars' | 'arrows' | 'pick'
+export type GameId =
+  | 'touch'
+  | 'firefly'
+  | 'click'
+  | 'clickmove'
+  | 'animal'
+  | 'monster'
+  | 'climb'
+  | 'bee'
+  | 'keys'
+  | 'drops'
+  | 'peekaboo'
+  | 'spell'
+  | 'stars'
+  | 'count'
+  | 'code'
+  | 'arrows'
+  | 'pick'
 
 export interface GameDef {
   id: GameId
@@ -171,6 +180,7 @@ export const GAMES: GameDef[] = [
     goal: 5,
     counter: 'codeDoor',
     component: NumberCode,
+  },
   // Arrow keys: hop a critter to its treat, then move a highlight and press Enter to choose, like a menu.
   {
     id: 'arrows',
