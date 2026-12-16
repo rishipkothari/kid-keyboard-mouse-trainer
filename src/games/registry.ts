@@ -10,10 +10,12 @@ import { CatchTheBee } from './CatchTheBee'
 import { KeyCritters } from './KeyCritters'
 import { SpellTheWord } from './SpellTheWord'
 import { FallingStars } from './FallingStars'
+import { LetterDrops } from './LetterDrops'
+import { PeekabooKeys } from './PeekabooKeys'
 import type { SpriteName, ThemeName } from '../themes/themes'
 import type { GameProps } from './types'
 
-export type GameId = 'touch' | 'firefly' | 'click' | 'clickmove' | 'animal' | 'monster' | 'climb' | 'bee' | 'keys' | 'spell' | 'stars'
+export type GameId = 'touch' | 'firefly' | 'click' | 'clickmove' | 'animal' | 'monster' | 'climb' | 'bee' | 'keys' | 'drops' | 'peekaboo' | 'spell' | 'stars'
 
 export interface GameDef {
   id: GameId
@@ -112,6 +114,26 @@ export const GAMES: GameDef[] = [
     goal: 10,
     counter: 'critter',
     component: KeyCritters,
+  },
+  {
+    id: 'drops',
+    title: 'Falling Leaves',
+    themeTitles: { space: 'Meteor Letters', farm: 'Apple Drop' },
+    skill: 'Catch a letter',
+    device: 'keyboard',
+    goal: 10,
+    counter: 'drop',
+    component: LetterDrops,
+  },
+  {
+    id: 'peekaboo',
+    title: 'Peekaboo Bunnies',
+    themeTitles: { space: 'Peekaboo Aliens', farm: 'Peekaboo Chicks' },
+    skill: 'Find the letter',
+    device: 'keyboard',
+    goal: 10,
+    counter: 'peeker',
+    component: PeekabooKeys,
   },
   // Words take longer than single catches, so a level is 5 words.
   { id: 'spell', title: 'Spell the Word', skill: 'Type a word', device: 'keyboard', goal: 5, counter: 'star', component: SpellTheWord },

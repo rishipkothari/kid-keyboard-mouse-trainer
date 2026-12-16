@@ -196,6 +196,7 @@ export const sounds = {
     note(440, 0.13, 0.08, { type: 'square', gain: 0.04, slideTo: 300 })
     note(350, 0.3, 0.13, { type: 'square', gain: 0.05, slideTo: 470 })
     note(470, 0.43, 0.08, { type: 'square', gain: 0.04, slideTo: 320 })
+  },
   /** A frog's "rib-bit": two creaky croaks. */
   ribbit(): void {
     const croak = { type: 'sawtooth' as const, gain: 0.16, vibrato: [32, 45] as [number, number], filter: { type: 'lowpass' as const, freq: 1100 } }
