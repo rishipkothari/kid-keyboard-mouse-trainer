@@ -11,3 +11,13 @@ export async function continueIfBreak(page: Page) {
     await expect(brk).toHaveCount(0)
   }
 }
+
+/** Clicks a game's home card, switching the home screen to its section (mouse or keyboard) first if needed. */
+export async function openCard(page: Page, id: string) {
+  const card = page.getByTestId(`card-${id}`)
+  if ((await card.count()) === 0) {
+    const shown = await page.getByTestId('game-grid').getAttribute('data-section')
+    await page.getByTestId(shown === 'mouse' ? 'section-keyboard' : 'section-mouse').click()
+  }
+  await card.click()
+}

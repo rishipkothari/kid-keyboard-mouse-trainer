@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { continueIfBreak } from './levels.js'
+import { continueIfBreak, openCard } from './levels.js'
 
 // Stage 2: Touch the Firefly, Follow the Firefly, Pop the Balloon, Wake the Animal,
 // plus the shell's level-up and counter flow (played through Pop the Balloon).
@@ -16,7 +16,7 @@ function watchErrors(page: Page): string[] {
 
 async function openGame(page: Page, id: 'touch' | 'firefly' | 'balloon' | 'animal') {
   await page.goto('/')
-  await page.getByTestId(`card-${id}`).click()
+  await openCard(page, id)
   await expect(page.getByTestId(`${id}-game`)).toBeVisible()
   await expect(page.getByTestId('level-badge')).toHaveAttribute('data-level', '1')
 }

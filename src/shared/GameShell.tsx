@@ -12,6 +12,7 @@ import { Celebration } from './Celebration'
 import { Feedback, type FeedbackMessage } from './Feedback'
 import { Hud } from './Hud'
 import { LevelBreak } from './LevelBreak'
+import { BURST_MS, SuccessBursts, type BurstAt } from './SuccessBurst'
 import { ENCOURAGEMENT, SUCCESS, pick, useDifficulty } from './useDifficulty'
 
 const MESSAGE_MS = 1200
@@ -54,7 +55,20 @@ export function GameShell({ game, completed, onComplete, onContinue, onHome }: P
     return () => window.clearTimeout(timer)
   }, [message])
 
-  const onSuccess = useCallback(() => {
+  const mainRef = useRef<HTMLElement>(null)
+  const [bursts, setBursts] = useState<BurstAt[]>([])
+  const burstId = useRef(0)
+
+  const onSuccess = useCallback((at?: { x: number; y: number }) => {
+    const rect = mainRef.current?.getBoundingClientRect()
+    if (rect) {
+      burstId.current += 1
+      const id = burstId.current
+      const x = at ? at.x - rect.left : rect.width / 2
+      const y = at ? at.y - rect.top : rect.height / 2
+      setBursts((list) => [...list.slice(-5), { id, x, y }])
+      window.setTimeout(() => setBursts((list) => list.filter((b) => b.id !== id)), BURST_MS)
+    }
     const outcome = recordSuccess()
     if (outcome === 'complete') {
       setMessage(null)
@@ -108,10 +122,11 @@ export function GameShell({ game, completed, onComplete, onContinue, onHome }: P
         total={(difficulty.level - 1) * game.goal + difficulty.progress}
         onBack={onHome}
       />
-      <main className="relative flex-1 overflow-hidden">
+      <main ref={mainRef} className="relative flex-1 overflow-hidden">
         <Scenery />
         {/* key={round} gives each new game a fresh board. */}
         <Game key={round} level={difficulty.level} onSuccess={onSuccess} onMiss={onMiss} paused={completed || onBreak} />
+        <SuccessBursts bursts={bursts} />
         <Feedback message={message} />
         {onBreak && !completed && (
           <LevelBreak level={difficulty.level} goal={game.goal} counter={game.counter} onNext={continueToNext} onHome={homeWithTreat} />

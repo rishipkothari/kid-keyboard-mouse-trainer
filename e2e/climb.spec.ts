@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { continueIfBreak } from './levels.js'
+import { continueIfBreak, openCard } from './levels.js'
 
 /** Collect console errors and page crashes; each test asserts there are none. */
 function watchErrors(page: Page): string[] {
@@ -17,7 +17,7 @@ const progress = (page: Page) => page.getByTestId('progress')
 async function openClimb(page: Page, theme: 'forest' | 'space' | 'farm' = 'forest') {
   await page.goto('/')
   await page.getByTestId(`theme-${theme}`).click()
-  await page.getByTestId('card-climb').click()
+  await openCard(page, 'climb')
   await expect(game(page)).toBeVisible()
   const box = await game(page).boundingBox()
   await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2)
@@ -65,7 +65,7 @@ test.describe('Climb', () => {
     await expect(page.getByTestId('game-title')).toHaveText('Climb to the Rocket')
     await page.getByTestId('back-button').click()
     await page.getByTestId('theme-farm').click()
-    await page.getByTestId('card-climb').click()
+    await openCard(page, 'climb')
     await expect(page.getByTestId('game-title')).toHaveText('Climb the Barn')
   })
 

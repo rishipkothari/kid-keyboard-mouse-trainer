@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { continueIfBreak } from './levels.js'
+import { continueIfBreak, openCard } from './levels.js'
 
 /** Collect console errors and page crashes; each test asserts there are none. */
 function watchErrors(page: Page): string[] {
@@ -53,7 +53,7 @@ test.describe('Feed the Monster', () => {
   test('opens from its home card with one food and the monster', async ({ page }) => {
     const errors = watchErrors(page)
     await page.goto('/')
-    await page.getByTestId('card-monster').click()
+    await openCard(page, 'monster')
     await expect(page.getByTestId('monster-game')).toBeVisible()
     await expect(page.getByTestId('monster')).toBeVisible()
     await expect(page.getByTestId('mouth-zone')).toBeVisible()
@@ -65,7 +65,7 @@ test.describe('Feed the Monster', () => {
   test('dragging food onto the mouth scores', async ({ page }) => {
     const errors = watchErrors(page)
     await page.goto('/')
-    await page.getByTestId('card-monster').click()
+    await openCard(page, 'monster')
     await feed(page)
     await expect(progress(page)).toHaveAttribute('data-total', '1')
     await expect(page.getByTestId('feedback')).toHaveAttribute('data-kind', 'success')
@@ -77,7 +77,7 @@ test.describe('Feed the Monster', () => {
   test('food dropped elsewhere glides home with no score and no miss', async ({ page }) => {
     const errors = watchErrors(page)
     await page.goto('/')
-    await page.getByTestId('card-monster').click()
+    await openCard(page, 'monster')
     const food = readyFood(page).first()
     const home = await center(food)
     await dragFromTo(page, home, { x: home.x + 260, y: home.y - 160 })
@@ -96,7 +96,7 @@ test.describe('Feed the Monster', () => {
     test.setTimeout(60_000)
     const errors = watchErrors(page)
     await page.goto('/')
-    await page.getByTestId('card-monster').click()
+    await openCard(page, 'monster')
     // Level 1: the drop zone covers the whole monster, so a drop on its forehead counts.
     const monster = (await page.getByTestId('monster').boundingBox())!
     const r1 = Number(await page.getByTestId('mouth-zone').getAttribute('data-radius'))
@@ -113,7 +113,7 @@ test.describe('Feed the Monster', () => {
   test('level 3 has a trash can, and food dropped in it is a miss', async ({ page }) => {
     const errors = watchErrors(page)
     await page.goto('/')
-    await page.getByTestId('card-monster').click()
+    await openCard(page, 'monster')
     test.setTimeout(90_000)
     await feedTimes(page, 20, 0)
     await expect(page.getByTestId('level-badge')).toHaveAttribute('data-level', '3')
@@ -173,7 +173,7 @@ test.describe('Catch the Bee', () => {
   test('opens from its home card with bees in a garden', async ({ page }) => {
     const errors = watchErrors(page)
     await page.goto('/')
-    await page.getByTestId('card-bee').click()
+    await openCard(page, 'bee')
     await expect(page.getByTestId('garden')).toBeVisible()
     await expect(page.getByTestId('bee').first()).toBeVisible()
     expect(await page.getByTestId('flower').count()).toBeGreaterThan(5)
@@ -188,7 +188,7 @@ test.describe('Catch the Bee', () => {
   test('clicking a bee scores; clicking empty garden does nothing', async ({ page }) => {
     const errors = watchErrors(page)
     await page.goto('/')
-    await page.getByTestId('card-bee').click()
+    await openCard(page, 'bee')
     await expect(page.getByTestId('bee').first()).toBeVisible()
 
     const garden = await page.getByTestId('garden-scroll').boundingBox()
@@ -205,7 +205,7 @@ test.describe('Catch the Bee', () => {
     test.setTimeout(90_000)
     const errors = watchErrors(page)
     await page.goto('/')
-    await page.getByTestId('card-bee').click()
+    await openCard(page, 'bee')
     await catchTimes(page, 10, 0)
     await expect(page.getByTestId('level-badge')).toHaveAttribute('data-level', '2')
 
@@ -235,7 +235,7 @@ test.describe('Catch the Bee', () => {
   test('level 3: a three-screen garden where bees duck into flowers', async ({ page }) => {
     const errors = watchErrors(page)
     await page.goto('/')
-    await page.getByTestId('card-bee').click()
+    await openCard(page, 'bee')
     test.setTimeout(150_000)
     await catchTimes(page, 20, 0)
     await expect(page.getByTestId('level-badge')).toHaveAttribute('data-level', '3')

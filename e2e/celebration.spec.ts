@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { continueIfBreak } from './levels.js'
+import { continueIfBreak, openCard } from './levels.js'
 
 // The end-of-game treat (gift, bubbles, sticker pick, sticker book), the home sticker book,
 // themed titles and counters. Played through Spell the Word: 5 words a level, the quickest full game.
@@ -28,7 +28,7 @@ test('finishing level 3 opens the treat: gift, bubbles, pick a sticker, sticker 
   const errors = watchErrors(page)
   await page.goto('/')
   await expect(page.getByTestId('open-sticker-book')).toHaveAttribute('data-count', '0')
-  await page.getByTestId('card-spell').click()
+  await openCard(page, 'spell')
 
   // Levels 1 and 2 end with a banner only; level 3 ends the game.
   for (let i = 0; i < 15; i++) {
@@ -85,7 +85,7 @@ test('the break after level 1 can go home by way of the treat, which then offers
   test.setTimeout(120_000)
   const errors = watchErrors(page)
   await page.goto('/')
-  await page.getByTestId('card-spell').click()
+  await openCard(page, 'spell')
   for (let i = 0; i < 5; i++) {
     const game = page.getByTestId('spell-word')
     await expect(game).toHaveAttribute('data-count', String(i))
@@ -114,7 +114,7 @@ test('the break after level 1 can go home by way of the treat, which then offers
 
 test('the right arrow key also goes on from the break', async ({ page }) => {
   await page.goto('/')
-  await page.getByTestId('card-spell').click()
+  await openCard(page, 'spell')
   for (let i = 0; i < 5; i++) {
     const game = page.getByTestId('spell-word')
     await expect(game).toHaveAttribute('data-count', String(i))
@@ -134,7 +134,7 @@ test('titles and counters follow the theme: firefly in the forest, comet in spac
   await page.getByTestId('theme-space').click()
   await expect(page.getByTestId('card-touch')).toContainText('Touch the Comet')
   await expect(page.getByTestId('card-animal')).toContainText('Wake the Alien')
-  await page.getByTestId('card-touch').click()
+  await openCard(page, 'touch')
   await expect(page.getByTestId('game-title')).toHaveText('Touch the Comet')
   await expect(page.getByTestId('counter-slot')).toHaveCount(10)
   await expect(page.getByTestId('scenery')).toHaveAttribute('data-scene', 'space')

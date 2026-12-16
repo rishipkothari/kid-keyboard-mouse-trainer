@@ -80,6 +80,8 @@ export const sounds = {
   /** Bright major arpeggio. */
   success(): void {
     ;[C5, E5, G5, C6].forEach((f, i) => note(f, i * 0.07, 0.3, { type: 'triangle', gain: 0.22 }))
+    note(C6, 0.28, 0.35, { type: 'triangle', gain: 0.12, slideTo: E6 })
+    shimmer(0.3, 5)
   },
   /** Gentle low "boop", never punishing. */
   miss(): void {

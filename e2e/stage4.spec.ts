@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { continueIfBreak } from './levels.js'
+import { continueIfBreak, openCard } from './levels.js'
 
 /** Collect console errors and page crashes; each test asserts there are none. */
 function watchErrors(page: Page): string[] {
@@ -24,7 +24,7 @@ const SPECIAL = Object.keys(PRESS)
 
 async function open(page: Page, id: 'keys' | 'spell' | 'stars') {
   await page.goto('/')
-  await page.getByTestId(`card-${id}`).click()
+  await openCard(page, id)
   await expect(page.getByTestId('level-badge')).toHaveAttribute('data-level', '1')
 }
 
