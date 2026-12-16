@@ -183,6 +183,23 @@ export const sounds = {
   whee(): void {
     note(1000, 0, 0.7, { slideTo: 320, gain: 0.07, type: 'triangle' })
   },
+  /** A soft little step: one hop on the arrow-key board. */
+  step(): void {
+    note(380 + Math.random() * 60, 0, 0.09, { type: 'triangle', gain: 0.09, slideTo: 520 })
+  },
+  /** A tiny soft bonk: bumping an edge or an obstacle. Not a mistake. */
+  bonk(): void {
+    note(220, 0, 0.12, { slideTo: 170, gain: 0.08 })
+  },
+  /** A soft tick as a highlight moves to the next item. */
+  tick(): void {
+    note(1100, 0, 0.05, { type: 'triangle', gain: 0.06 })
+  },
+  /** A gentle two-note "uh-uh": not that one. */
+  nope(): void {
+    note(420, 0, 0.12, { type: 'triangle', gain: 0.08 })
+    note(350, 0.14, 0.16, { type: 'triangle', gain: 0.08 })
+  },
   /** Full celebratory sequence for finishing a round. */
   complete(): void {
     const run = [C5, E5, G5, C6, E6, G6]

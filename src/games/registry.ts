@@ -22,6 +22,12 @@ import type { SpriteName, ThemeName } from '../themes/themes'
 import type { GameProps } from './types'
 
 export type GameId = 'touch' | 'firefly' | 'balloon' | 'animal' | 'monster' | 'climb' | 'bee' | 'keys' | 'spell' | 'stars' | 'count' | 'code'
+import { ArrowPath } from './ArrowPath'
+import { ArrowPick } from './ArrowPick'
+import type { SpriteName, ThemeName } from '../themes/themes'
+import type { GameProps } from './types'
+
+export type GameId = 'touch' | 'firefly' | 'balloon' | 'animal' | 'monster' | 'climb' | 'bee' | 'keys' | 'spell' | 'stars' | 'arrows' | 'pick'
 
 export interface GameDef {
   id: GameId
@@ -165,6 +171,26 @@ export const GAMES: GameDef[] = [
     goal: 5,
     counter: 'codeDoor',
     component: NumberCode,
+  // Arrow keys: hop a critter to its treat, then move a highlight and press Enter to choose, like a menu.
+  {
+    id: 'arrows',
+    title: 'Arrow Path',
+    themeTitles: { forest: 'Bunny Path', space: 'Alien Path', farm: 'Piglet Path' },
+    skill: 'Arrow keys',
+    device: 'keyboard',
+    goal: 10,
+    counter: 'treat',
+    component: ArrowPath,
+  },
+  {
+    id: 'pick',
+    title: 'Arrow Pick',
+    themeTitles: { forest: 'Pick in the Forest', space: 'Pick in Space', farm: 'Pick on the Farm' },
+    skill: 'Arrow keys and Enter',
+    device: 'keyboard',
+    goal: 10,
+    counter: 'pickCard',
+    component: ArrowPick,
   },
 ]
 
