@@ -14,12 +14,14 @@ interface Props {
   progress: number
   goal: number
   counter: SpriteName
+  /** Successes so far this game, across levels (for tests) */
+  total: number
   onBack: () => void
 }
 
 const ICON = 30
 
-function Counter({ progress, goal, counter }: Pick<Props, 'progress' | 'goal' | 'counter'>) {
+function Counter({ progress, goal, counter, total }: Pick<Props, 'progress' | 'goal' | 'counter' | 'total'>) {
   const theme = useTheme()
   return (
     <div
@@ -27,6 +29,7 @@ function Counter({ progress, goal, counter }: Pick<Props, 'progress' | 'goal' | 
       data-testid="progress"
       data-progress={progress}
       data-goal={goal}
+      data-total={total}
       role="img"
       aria-label={`${progress} of ${goal}`}
     >
@@ -54,7 +57,7 @@ function Counter({ progress, goal, counter }: Pick<Props, 'progress' | 'goal' | 
   )
 }
 
-export function Hud({ title, level, progress, goal, counter, onBack }: Props) {
+export function Hud({ title, level, progress, goal, counter, total, onBack }: Props) {
   return (
     <header className="relative z-20 flex flex-wrap items-center gap-x-4 gap-y-2 bg-(--surface)/90 px-4 py-3 text-(--text) shadow-md">
       <button
@@ -74,7 +77,7 @@ export function Hud({ title, level, progress, goal, counter, onBack }: Props) {
       </h1>
 
       <div className="ml-auto flex items-center gap-4">
-        <Counter progress={progress} goal={goal} counter={counter} />
+        <Counter progress={progress} goal={goal} counter={counter} total={total} />
         <div
           className="shrink-0 rounded-full bg-(--accent) px-4 py-2 text-lg font-extrabold text-(--accent-text)"
           data-testid="level-badge"

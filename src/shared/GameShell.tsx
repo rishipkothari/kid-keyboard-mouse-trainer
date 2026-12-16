@@ -87,6 +87,7 @@ export function GameShell({ game, completed, onComplete, onContinue, onHome }: P
         progress={difficulty.progress}
         goal={game.goal}
         counter={game.counter}
+        total={(difficulty.level - 1) * game.goal + difficulty.progress}
         onBack={onHome}
       />
       <main className="relative flex-1 overflow-hidden">

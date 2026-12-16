@@ -40,10 +40,10 @@ async function feed(page: Page) {
   await dragFromTo(page, await center(food), await center(page.getByTestId('mouth-zone')))
 }
 
-async function feedTimes(page: Page, n: number, startAt: number, goal = 8) {
+async function feedTimes(page: Page, n: number, startAt: number) {
   for (let i = 1; i <= n; i++) {
     await feed(page)
-    if (startAt + i < goal) await expect(progress(page)).toHaveText(`${startAt + i} / ${goal}`)
+    await expect(progress(page)).toHaveAttribute('data-total', String(startAt + i))
   }
 }
 
@@ -65,7 +65,7 @@ test.describe('Feed the Monster', () => {
     await page.goto('/')
     await page.getByTestId('card-monster').click()
     await feed(page)
-    await expect(progress(page)).toHaveText('1 / 8')
+    await expect(progress(page)).toHaveAttribute('data-total', '1')
     await expect(page.getByTestId('feedback')).toHaveAttribute('data-kind', 'success')
     // A fresh food takes its place.
     await expect(readyFood(page)).toHaveCount(1)
@@ -85,18 +85,26 @@ test.describe('Feed the Monster', () => {
         return Math.hypot(now.x - home.x, now.y - home.y)
       })
       .toBeLessThan(2)
-    await expect(progress(page)).toHaveText('0 / 8')
+    await expect(progress(page)).toHaveAttribute('data-total', '0')
     await expect(page.getByTestId('feedback')).toHaveCount(0)
     expect(errors).toEqual([])
   })
 
-  test('5 feeds in a row reach level 2 with two foods', async ({ page }) => {
+  test('level 1 feeds anywhere on the monster; 10 feeds reach level 2 with two foods and a mouth-sized zone', async ({ page }) => {
+    test.setTimeout(60_000)
     const errors = watchErrors(page)
     await page.goto('/')
     await page.getByTestId('card-monster').click()
-    await feedTimes(page, 5, 0)
+    // Level 1: the drop zone covers the whole monster, so a drop on its forehead counts.
+    const monster = (await page.getByTestId('monster').boundingBox())!
+    const r1 = Number(await page.getByTestId('mouth-zone').getAttribute('data-radius'))
+    expect(r1 * 2).toBeGreaterThan(monster.width * 0.85)
+    await dragFromTo(page, await center(readyFood(page).first()), { x: monster.x + monster.width / 2, y: monster.y + monster.height * 0.3 })
+    await expect(progress(page)).toHaveAttribute('data-total', '1')
+    await feedTimes(page, 9, 1)
     await expect(page.getByTestId('level-badge')).toHaveAttribute('data-level', '2')
     await expect(page.getByTestId('food')).toHaveCount(2)
+    expect(Number(await page.getByTestId('mouth-zone').getAttribute('data-radius'))).toBeLessThan(r1 * 0.7)
     expect(errors).toEqual([])
   })
 
@@ -104,10 +112,8 @@ test.describe('Feed the Monster', () => {
     const errors = watchErrors(page)
     await page.goto('/')
     await page.getByTestId('card-monster').click()
-    await feedTimes(page, 8, 0)
-    await expect(page.getByTestId('round-complete')).toBeVisible()
-    await page.getByTestId('round-complete').click()
-    await feedTimes(page, 2, 0)
+    test.setTimeout(90_000)
+    await feedTimes(page, 20, 0)
     await expect(page.getByTestId('level-badge')).toHaveAttribute('data-level', '3')
     await expect(page.getByTestId('food')).toHaveCount(3)
     await expect(page.getByTestId('trash')).toBeVisible()
@@ -118,8 +124,7 @@ test.describe('Feed the Monster', () => {
     await dragFromTo(page, home, await center(page.getByTestId('trash')))
     await expect(page.getByTestId('feedback')).toHaveText('Feed the monster, not the trash!')
     await expect(page.getByTestId('feedback')).toHaveAttribute('data-kind', 'encourage')
-    await expect(progress(page)).toHaveText('2 / 8')
-    await expect(page.getByTestId('stars')).toHaveAttribute('data-stars', '0')
+    await expect(progress(page)).toHaveAttribute('data-total', '20')
     // The food comes back home.
     await expect
       .poll(async () => {
@@ -148,17 +153,17 @@ async function visibleBee(page: Page, minGardenY = -Infinity): Promise<Point | n
 }
 
 /** Clicks a bee in view; retries if it slipped away, until the score goes up. */
-async function catchBee(page: Page, expected: string, minGardenY = -Infinity) {
+async function catchBee(page: Page, expected: number, minGardenY = -Infinity) {
   await expect(async () => {
     const p = await visibleBee(page, minGardenY)
     expect(p).not.toBeNull()
     await page.mouse.click(p!.x, p!.y)
-    await expect(progress(page)).toHaveText(expected, { timeout: 500 })
+    await expect(progress(page)).toHaveAttribute('data-total', String(expected), { timeout: 500 })
   }).toPass({ timeout: 10_000 })
 }
 
-async function catchTimes(page: Page, n: number, startAt: number, goal = 10) {
-  for (let i = 1; i <= n; i++) await catchBee(page, `${startAt + i} / ${goal}`)
+async function catchTimes(page: Page, n: number, startAt: number) {
+  for (let i = 1; i <= n; i++) await catchBee(page, startAt + i)
 }
 
 test.describe('Catch the Bee', () => {
@@ -185,19 +190,20 @@ test.describe('Catch the Bee', () => {
 
     const garden = await page.getByTestId('garden-scroll').boundingBox()
     await page.mouse.click(garden!.x + 6, garden!.y + garden!.height - 6)
-    await expect(progress(page)).toHaveText('0 / 10')
+    await expect(progress(page)).toHaveAttribute('data-total', '0')
     await expect(page.getByTestId('feedback')).toHaveCount(0)
 
-    await catchBee(page, '1 / 10')
+    await catchBee(page, 1)
     await expect(page.getByTestId('poof')).toHaveCount(1)
     expect(errors).toEqual([])
   })
 
-  test('5 catches reach level 2, where the garden scrolls to more bees', async ({ page }) => {
+  test('10 catches reach level 2, where the garden scrolls to more bees', async ({ page }) => {
+    test.setTimeout(90_000)
     const errors = watchErrors(page)
     await page.goto('/')
     await page.getByTestId('card-bee').click()
-    await catchTimes(page, 5, 0)
+    await catchTimes(page, 10, 0)
     await expect(page.getByTestId('level-badge')).toHaveAttribute('data-level', '2')
 
     const scroller = page.getByTestId('garden-scroll')
@@ -219,7 +225,7 @@ test.describe('Catch the Bee', () => {
     await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2)
     await page.mouse.wheel(0, viewH)
     await expect.poll(() => scroller.evaluate((el) => el.scrollTop)).toBeGreaterThan(viewH * 0.5)
-    await catchBee(page, '6 / 10', viewH * 0.9)
+    await catchBee(page, 11, viewH * 0.9)
     expect(errors).toEqual([])
   })
 
@@ -227,10 +233,8 @@ test.describe('Catch the Bee', () => {
     const errors = watchErrors(page)
     await page.goto('/')
     await page.getByTestId('card-bee').click()
-    await catchTimes(page, 9, 0)
-    // The 10th catch finishes the round; the level stays.
-    await catchBee(page, '10 / 10')
-    await page.getByTestId('round-complete').click()
+    test.setTimeout(150_000)
+    await catchTimes(page, 20, 0)
     await expect(page.getByTestId('level-badge')).toHaveAttribute('data-level', '3')
 
     const scroller = page.getByTestId('garden-scroll')

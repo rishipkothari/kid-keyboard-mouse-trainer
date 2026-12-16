@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
 // Stage 2: Touch the Firefly, Follow the Firefly, Pop the Balloon, Wake the Animal,
-// plus the shell's level-up, stars and round-complete flow (played through Pop the Balloon).
+// plus the shell's level-up and counter flow (played through Pop the Balloon).
 
 /** Collect console errors and page crashes; each test asserts there are none. */
 function watchErrors(page: Page): string[] {
@@ -26,7 +26,7 @@ async function openGame(page: Page, id: 'touch' | 'firefly' | 'balloon' | 'anima
 async function holdOnFirefly(page: Page, expected: number) {
   const progress = page.getByTestId('progress')
   const deadline = Date.now() + 15_000
-  while ((await progress.textContent()) !== `${expected} / 10`) {
+  while ((await progress.getAttribute('data-total')) !== String(expected)) {
     expect(Date.now()).toBeLessThan(deadline)
     const box = await page.getByTestId('firefly').boundingBox()
     if (box) await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
@@ -35,23 +35,23 @@ async function holdOnFirefly(page: Page, expected: number) {
 }
 
 for (const id of ['touch', 'firefly'] as const) {
-  test(`${id}: holding the mouse on it scores, and 5 in a row reach level 2`, async ({ page }) => {
-    test.setTimeout(60_000)
+  test(`${id}: holding the mouse on it scores, and 10 catches reach level 2`, async ({ page }) => {
+    test.setTimeout(90_000)
     const errors = watchErrors(page)
     await openGame(page, id)
-    await expect(page.getByTestId('progress')).toHaveText('0 / 10')
+    await expect(page.getByTestId('progress')).toHaveAttribute('data-total', '0')
     const anchor = page.getByTestId('firefly-anchor')
     const startRadius = Number(await anchor.getAttribute('data-radius'))
 
     await holdOnFirefly(page, 1)
     await expect(page.getByTestId('firefly')).toHaveAttribute('data-caught', '1')
-    for (let n = 2; n <= 5; n++) await holdOnFirefly(page, n)
+    for (let n = 2; n <= 10; n++) await holdOnFirefly(page, n)
     await expect(page.getByTestId('level-badge')).toHaveAttribute('data-level', '2')
-    await expect(page.getByTestId('stars')).toHaveAttribute('data-stars', '5')
+    await expect(page.getByTestId('progress')).toHaveAttribute('data-progress', '0')
     // Level 2 shrinks the catch circle.
     expect(Number(await anchor.getAttribute('data-radius'))).toBeLessThan(startRadius)
 
-    await holdOnFirefly(page, 6)
+    await holdOnFirefly(page, 11)
     expect(errors).toEqual([])
   })
 
@@ -69,7 +69,7 @@ for (const id of ['touch', 'firefly'] as const) {
     }
     await page.mouse.move(main.x + 5, main.y + main.height - 5)
     await page.waitForTimeout(400)
-    await expect(page.getByTestId('progress')).toHaveText('0 / 10')
+    await expect(page.getByTestId('progress')).toHaveAttribute('data-total', '0')
   })
 }
 
@@ -107,11 +107,12 @@ async function popBalloon(page: Page, expected: number) {
     const onScreen = centers.filter((c) => c.y > main.y + 60 && c.y < main.y + main.height - 40)
     expect(onScreen.length).toBeGreaterThan(0)
     await page.mouse.click(onScreen[0].x, onScreen[0].y)
-    await expect(progress).toHaveText(`${expected} / 10`, { timeout: 300 })
+    await expect(progress).toHaveAttribute('data-total', String(expected), { timeout: 300 })
   }).toPass({ timeout: 15_000, intervals: [100] })
 }
 
-test('balloon: clicking pops it, clicking the sky does nothing, 5 pops reach level 2', async ({ page }) => {
+test('balloon: clicking pops it, clicking the sky does nothing, 10 pops reach level 2', async ({ page }) => {
+  test.setTimeout(90_000)
   const errors = watchErrors(page)
   await openGame(page, 'balloon')
 
@@ -122,7 +123,7 @@ test('balloon: clicking pops it, clicking the sky does nothing, 5 pops reach lev
 
   await popBalloon(page, 1)
   await expect(page.getByTestId('burst').first()).toBeAttached()
-  for (let n = 2; n <= 5; n++) await popBalloon(page, n)
+  for (let n = 2; n <= 10; n++) await popBalloon(page, n)
   await expect(page.getByTestId('level-badge')).toHaveAttribute('data-level', '2')
 
   // Level 2 sends two balloons up at once.
@@ -135,55 +136,38 @@ test('balloon: one that floats away counts as a miss', async ({ page }) => {
   await openGame(page, 'balloon')
   await expect(page.getByTestId('balloon')).toHaveCount(1)
   await expect(page.getByTestId('feedback')).toHaveAttribute('data-kind', 'encourage', { timeout: 20_000 })
-  await expect(page.getByTestId('progress')).toHaveText('0 / 10')
+  await expect(page.getByTestId('progress')).toHaveAttribute('data-total', '0')
 })
 
-test('shell via balloons: level-up banner, stars, miss resets stars, round complete and continue', async ({ page }) => {
+test('shell via balloons: counter fills with balloons, level-up empties it, a miss changes nothing', async ({ page }) => {
   test.setTimeout(120_000)
   const errors = watchErrors(page)
   await openGame(page, 'balloon')
-  const stars = page.getByTestId('stars')
+  const counter = page.getByTestId('progress')
   const level = page.getByTestId('level-badge')
+  const filled = page.locator('[data-testid="counter-slot"][data-filled="true"]')
 
+  // Ten balloon shadows, no number on screen.
+  await expect(page.getByTestId('counter-slot')).toHaveCount(10)
+  await expect(filled).toHaveCount(0)
   for (let n = 1; n <= 4; n++) await popBalloon(page, n)
-  await expect(stars).toHaveAttribute('data-stars', '4')
-  await popBalloon(page, 5)
+  await expect(filled).toHaveCount(4)
+
+  // Let a balloon get away: a gentle miss, and the counter and level stay.
+  await expect(page.getByTestId('feedback')).toHaveAttribute('data-kind', 'encourage', { timeout: 20_000 })
+  await expect(counter).toHaveAttribute('data-progress', '4')
+
+  // The 10th pop moves up a level and empties the counter. No celebration until level 3 is done.
+  for (let n = 5; n <= 10; n++) await popBalloon(page, n)
   await expect(page.getByTestId('level-up')).toHaveText('Level 2!')
   await expect(level).toHaveAttribute('data-level', '2')
-  await expect(stars).toHaveAttribute('data-stars', '5')
+  await expect(counter).toHaveAttribute('data-progress', '0')
+  await expect(filled).toHaveCount(0)
+  await expect(page.getByTestId('celebration')).toHaveCount(0)
 
-  // Let a balloon get away: stars reset, the level stays.
-  await expect(page.getByTestId('feedback')).toHaveAttribute('data-kind', 'encourage', { timeout: 20_000 })
-  await expect(stars).toHaveAttribute('data-stars', '0')
-  await expect(level).toHaveAttribute('data-level', '2')
-
-  // Five more in a row finish the round (and earn level 3 on the way).
-  for (let n = 6; n <= 10; n++) await popBalloon(page, n)
-  const overlay = page.getByTestId('round-complete')
-  await expect(overlay).toBeVisible()
-  await expect(level).toHaveAttribute('data-level', '3')
-  await overlay.click({ position: { x: 20, y: 20 } })
-  await expect(overlay).toBeHidden()
-  await expect(page.getByTestId('progress')).toHaveText('0 / 10')
-  await expect(level).toHaveAttribute('data-level', '3')
-
-  // The new round plays on.
-  await popBalloon(page, 1)
+  await popBalloon(page, 11)
+  await expect(filled).toHaveCount(1)
   expect(errors).toEqual([])
-})
-
-test('shell via balloons: round complete dismisses itself after 3 seconds', async ({ page }) => {
-  test.setTimeout(90_000)
-  await openGame(page, 'balloon')
-  for (let n = 1; n <= 10; n++) await popBalloon(page, n)
-  const overlay = page.getByTestId('round-complete')
-  await expect(overlay).toBeVisible()
-  await expect(page.getByTestId('level-badge')).toHaveAttribute('data-level', '3') // 10 in a row
-  await page.waitForTimeout(2000)
-  await expect(overlay).toBeVisible()
-  await expect(overlay).toBeHidden({ timeout: 3000 })
-  await expect(page.getByTestId('progress')).toHaveText('0 / 10')
-  await expect(page.getByTestId('level-badge')).toHaveAttribute('data-level', '3')
 })
 
 // --- Wake the Animal ---
@@ -192,11 +176,11 @@ const sleeping = (page: Page) => page.locator('[data-testid="animal"][data-awake
 
 async function wakeOne(page: Page, expected: number) {
   await sleeping(page).first().dblclick()
-  await expect(page.getByTestId('progress')).toHaveText(`${expected} / 8`)
+  await expect(page.getByTestId('progress')).toHaveAttribute('data-total', String(expected))
 }
 
-test('animal: a single click wiggles (a miss), a double-click wakes, 5 wakes reach level 2', async ({ page }) => {
-  test.setTimeout(60_000)
+test('animal: a single click wiggles (a miss), a double-click wakes, 10 wakes reach level 2', async ({ page }) => {
+  test.setTimeout(90_000)
   const errors = watchErrors(page)
   await openGame(page, 'animal')
   const animal = page.getByTestId('animal')
@@ -208,18 +192,17 @@ test('animal: a single click wiggles (a miss), a double-click wakes, 5 wakes rea
   await expect(animal).toHaveAttribute('data-wiggles', '1')
   await expect(animal).toHaveAttribute('data-awake', 'false')
   await expect(page.getByTestId('feedback')).toHaveAttribute('data-kind', 'encourage')
-  await expect(page.getByTestId('progress')).toHaveText('0 / 8')
+  await expect(page.getByTestId('progress')).toHaveAttribute('data-total', '0')
 
   // Double-click: awake, and no wiggle-miss afterwards.
   await animal.dblclick()
   await expect(animal).toHaveAttribute('data-awake', 'true')
-  await expect(page.getByTestId('progress')).toHaveText('1 / 8')
+  await expect(page.getByTestId('progress')).toHaveAttribute('data-total', '1')
   await page.waitForTimeout(500)
-  await expect(page.getByTestId('stars')).toHaveAttribute('data-stars', '1')
   await expect(animal).toHaveAttribute('data-wiggles', '0')
 
-  // A fresh sleepy animal arrives; four more wakes reach level 2.
-  for (let n = 2; n <= 5; n++) await wakeOne(page, n)
+  // A fresh sleepy animal arrives; nine more wakes reach level 2.
+  for (let n = 2; n <= 10; n++) await wakeOne(page, n)
   await expect(page.getByTestId('level-badge')).toHaveAttribute('data-level', '2')
 
   // Level 2: two animals, a soft timer, and a hint on a single click.
@@ -227,8 +210,8 @@ test('animal: a single click wiggles (a miss), a double-click wakes, 5 wakes rea
   await expect(page.getByTestId('animal-timer')).toBeVisible()
   await sleeping(page).first().click()
   await expect(page.getByTestId('feedback')).toHaveText('Try double clicking!')
-  await expect(page.getByTestId('progress')).toHaveText('5 / 8')
-  await wakeOne(page, 6)
-  await wakeOne(page, 7)
+  await expect(page.getByTestId('progress')).toHaveAttribute('data-total', '10')
+  await wakeOne(page, 11)
+  await wakeOne(page, 12)
   expect(errors).toEqual([])
 })

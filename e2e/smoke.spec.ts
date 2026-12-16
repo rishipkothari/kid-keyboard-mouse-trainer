@@ -76,4 +76,4 @@ test('every card opens its game and the back button returns home', async ({ page
   expect(errors).toEqual([])
 })
 
-// Level-up and round-complete flows are tested per game in e2e/stage*.spec.ts.
+// Level-up flows are tested per game in e2e/stage*.spec.ts, and the end-of-game treat in e2e/celebration.spec.ts.

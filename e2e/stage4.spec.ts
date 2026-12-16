@@ -50,50 +50,53 @@ test.describe('Key Critters', () => {
     await page.keyboard.press('Shift')
     await expect(game).toHaveAttribute('data-misses', '0')
     await expect(display).toHaveAttribute('data-key', before!)
-    await expect(page.getByTestId('progress')).toHaveText('0 / 10')
+    await expect(page.getByTestId('progress')).toHaveAttribute('data-total', '0')
 
     // A wrong key (Q is never on the home row): a miss, no score, same key.
     await page.keyboard.press('q')
     await expect(game).toHaveAttribute('data-misses', '1')
     await expect(page.getByTestId('feedback')).toHaveAttribute('data-kind', 'encourage')
-    await expect(page.getByTestId('progress')).toHaveText('0 / 10')
+    await expect(page.getByTestId('progress')).toHaveAttribute('data-total', '0')
     await expect(display).toHaveAttribute('data-key', before!)
 
     // The right key (uppercase counts too) scores and brings a different key.
     await page.keyboard.press(before!.toUpperCase())
-    await expect(page.getByTestId('progress')).toHaveText('1 / 10')
+    await expect(page.getByTestId('progress')).toHaveAttribute('data-total', '1')
     await expect(display).not.toHaveAttribute('data-key', before!)
     await expect(page.getByTestId('caught')).toHaveAttribute('data-count', '1')
     expect(errors).toEqual([])
   })
 
-  test('5 in a row reach level 2; 10 reach level 3 with Space, Enter and arrows', async ({ page }) => {
+  test('10 keys reach level 2; 20 reach level 3 with Space, Enter and arrows', async ({ page }) => {
+    test.setTimeout(60_000)
     const errors = watchErrors(page)
     await open(page, 'keys')
     const display = page.getByTestId('key-display')
 
-    for (let i = 1; i <= 5; i++) {
+    for (let i = 1; i <= 10; i++) {
       await pressShownKey(page)
-      await expect(page.getByTestId('progress')).toHaveText(`${i} / 10`)
+      await expect(page.getByTestId('progress')).toHaveAttribute('data-total', String(i))
     }
     await expect(page.getByTestId('level-badge')).toHaveAttribute('data-level', '2')
     await expect(display).toHaveAttribute('data-key-set', 'abcdefghijklmnopqrstuvwxyz'.split('').join(' '))
     await expect(page.getByTestId('keyboard-map')).toBeVisible()
 
-    for (let i = 6; i <= 10; i++) await pressShownKey(page)
-    await expect(page.getByTestId('round-complete')).toBeVisible()
+    for (let i = 11; i <= 20; i++) {
+      await pressShownKey(page)
+      await expect(page.getByTestId('progress')).toHaveAttribute('data-total', String(i))
+    }
     await expect(page.getByTestId('level-badge')).toHaveAttribute('data-level', '3')
+    await expect(page.getByTestId('celebration')).toHaveCount(0)
 
-    // Next round, level 3: special keys are in the set, and one comes up within three keys.
-    await page.getByTestId('round-complete').click()
-    await expect(page.getByTestId('progress')).toHaveText('0 / 10')
+    // Level 3: special keys are in the set, and one comes up within three keys.
+    await expect(page.getByTestId('progress')).toHaveAttribute('data-progress', '0')
     const set = (await display.getAttribute('data-key-set'))!.split(' ')
     for (const k of SPECIAL) expect(set).toContain(k)
 
     const seen: string[] = []
     for (let i = 1; i <= 3; i++) {
       seen.push(await pressShownKey(page))
-      await expect(page.getByTestId('progress')).toHaveText(`${i} / 10`)
+      await expect(page.getByTestId('progress')).toHaveAttribute('data-total', String(20 + i))
     }
     expect(seen.some((k) => SPECIAL.includes(k))).toBe(true)
     expect(errors).toEqual([])
@@ -128,7 +131,7 @@ test.describe('Spell the Word', () => {
     await page.keyboard.press(wrong)
     await expect(game).toHaveAttribute('data-misses', '1')
     await expect(game).toHaveAttribute('data-typed', '1')
-    await expect(page.getByTestId('progress')).toHaveText('0 / 5')
+    await expect(page.getByTestId('progress')).toHaveAttribute('data-total', '0')
 
     // Space and Shift are not tries.
     await page.keyboard.press('Space')
@@ -136,21 +139,21 @@ test.describe('Spell the Word', () => {
     await expect(game).toHaveAttribute('data-misses', '1')
 
     for (const ch of word.slice(1)) await page.keyboard.press(ch)
-    await expect(page.getByTestId('progress')).toHaveText('1 / 5')
+    await expect(page.getByTestId('progress')).toHaveAttribute('data-total', '1')
     await expect(game).toHaveAttribute('data-ready', 'false')
     expect(errors).toEqual([])
   })
 
-  test('five words complete the round', async ({ page }) => {
+  test('five words complete level 1', async ({ page }) => {
     const errors = watchErrors(page)
     await open(page, 'spell')
     const words: string[] = []
     for (let i = 0; i < 5; i++) {
       words.push(await spellCurrentWord(page, i))
-      if (i < 4) await expect(page.getByTestId('progress')).toHaveText(`${i + 1} / 5`)
+      await expect(page.getByTestId('progress')).toHaveAttribute('data-total', String(i + 1))
     }
-    await expect(page.getByTestId('round-complete')).toBeVisible()
     await expect(page.getByTestId('level-badge')).toHaveAttribute('data-level', '2')
+    await expect(page.getByTestId('celebration')).toHaveCount(0)
     // No word repeats within the level's list.
     expect(new Set(words).size).toBe(5)
     expect(errors).toEqual([])
@@ -174,7 +177,7 @@ test.describe('Falling Stars', () => {
     await expect(word).toHaveAttribute('data-typed', '0')
 
     for (const ch of text) await page.keyboard.press(ch)
-    await expect(page.getByTestId('progress')).toHaveText('1 / 10')
+    await expect(page.getByTestId('progress')).toHaveAttribute('data-total', '1')
     await expect(page.getByTestId('falling-stars')).toHaveAttribute('data-caught', '1')
     await expect(page.getByTestId('falling-stars')).toHaveAttribute('data-landed', '0')
     expect(errors).toEqual([])
@@ -187,7 +190,7 @@ test.describe('Falling Stars', () => {
     await expect(page.getByTestId('falling-word')).toHaveCount(1)
     await expect(page.getByTestId('falling-stars')).toHaveAttribute('data-landed', '1', { timeout: 40_000 })
     await expect(page.getByTestId('feedback')).toHaveAttribute('data-kind', 'encourage')
-    await expect(page.getByTestId('progress')).toHaveText('0 / 10')
+    await expect(page.getByTestId('progress')).toHaveAttribute('data-total', '0')
     expect(errors).toEqual([])
   })
 })
