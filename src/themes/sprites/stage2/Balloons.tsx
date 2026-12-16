@@ -1,4 +1,4 @@
-// === SPRITES: Stage 2 "balloon" for Pop the Balloon ===
+// === SPRITES: Stage 2 "balloon" (first drawn for Pop the Balloon, now used by stickers and treats) ===
 // Forest: a smiling balloon with a leaf. Space: a ringed planet balloon. Farm: a polka-dot balloon with a bow.
 // The SVG is 100 wide by 140 tall (width = size). The round body spans x 12-88 and is centered at y 46.
 // The balloon's color comes from the CSS variable --balloon-color (set by the game), else the theme accent.
