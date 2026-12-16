@@ -1,9 +1,9 @@
 // === GAME: CLIMB (scroll wheel only, no clicking) ===
 // The theme's critter stands at the bottom of a tall ladder: a tree with planks in the forest,
-// a launch tower in space, a barn ladder on the farm. Each turn of the mouse wheel climbs one rung,
-// and the scene moves with the climber. At the top a friend cheers, then the climber slides back down.
-// Level 1: any wheel direction climbs. Levels 2-3: rolling toward you climbs, away slips down a rung.
-// Level 3: standing still for 2 seconds slowly slides the climber down.
+// a launch tower in space, a barn ladder on the farm. The wheel moves it the way the page would:
+// scroll up climbs up a rung, scroll down climbs down a rung, and the scene moves with the climber.
+// One rep is a round trip: climb up, take a snack from the friend at the top, carry it back down.
+// Levels make the ladder taller; at level 3, resting on the way up for 2 seconds slowly slides the climber down.
 import { useEffect, useRef, useState } from 'react'
 import { useAudio } from '../audio/useAudio'
 import { Sprite } from '../themes/sprites/Sprite'
@@ -14,24 +14,23 @@ import { useElementSize } from './stage3/useElementSize'
 import type { GameProps } from './types'
 import './stage5/climb.css'
 
-/** Rungs per second, going up and slipping down */
+/** Rungs per second while climbing, either way */
 const CLIMB_SPEED = 6
-const SLIP_SPEED = 4
-/** Sliding back to the ground after the top, rungs per second */
-const SLIDE_SPEED = 14
 /** Steps waiting to happen; more wheel turns than this are dropped, so a flick can't skip ahead. */
 const MAX_QUEUE = 2
 /** The next rung starts once the climber is this close to the current one, so steady scrolling flows. */
 const NEXT_STEP_AT = 0.35
-const CHEER_MS = 1600
+/** At the top: the friend hands over the snack */
+const GRAB_MS = 900
+/** Back on the ground with the snack */
+const CHEER_MS = 1400
 const HINT_IDLE_MS = 3000
-/** How long the hint stays up after turning the wheel the wrong way */
-const WRONG_WAY_HINT_MS = 1800
 /** Level 3: idle time before sliding down, and the time between slipped rungs */
 const SLIDE_IDLE_MS = 2000
 const SLIDE_EVERY_MS = 800
 
-type Phase = 'climb' | 'cheer' | 'down'
+/** up: climbing to the friend. grab: taking the snack. down: carrying it home. cheer: home, it scores. */
+type Phase = 'up' | 'grab' | 'down' | 'cheer'
 
 interface View {
   pos: number
@@ -41,32 +40,30 @@ interface View {
   hint: boolean
 }
 
-export function ScrollClimb({ level, onSuccess, onMiss, paused }: GameProps) {
+export function ScrollClimb({ level, onSuccess, paused }: GameProps) {
   const audio = useAudio()
   const theme = useTheme()
   const rootRef = useRef<HTMLDivElement>(null)
   const { w, h } = useElementSize(rootRef)
 
-  const [view, setView] = useState<View>(() => ({ pos: 0, target: 0, rungs: RUNGS[level], phase: 'climb', hint: true }))
+  const [view, setView] = useState<View>(() => ({ pos: 0, target: 0, rungs: RUNGS[level], phase: 'up', hint: true }))
 
   // Everything the wheel handler and frame loop read and write, outside React state.
   const live = useRef({
     pos: 0,
     target: 0,
     rungs: RUNGS[level],
-    phase: 'climb' as Phase,
+    phase: 'up' as Phase,
     phaseUntil: 0,
+    /** Rungs waiting to be climbed: positive is up, negative is down */
     queue: 0,
     wheelTotal: 0,
     lastInput: -Infinity,
     lastSlide: 0,
-    wrongUntil: 0,
-    /** onMiss fires once per slipping episode, not on every wheel event */
-    missedThisSlip: false,
   })
-  const props = useRef({ level, paused, onSuccess, onMiss })
+  const props = useRef({ level, paused, onSuccess })
   useEffect(() => {
-    props.current = { level, paused, onSuccess, onMiss }
+    props.current = { level, paused, onSuccess }
   })
 
   // Native wheel listener: React's onWheel is passive, and the page must not scroll.
@@ -76,23 +73,14 @@ export function ScrollClimb({ level, onSuccess, onMiss, paused }: GameProps) {
     const onWheel = (e: WheelEvent) => {
       e.preventDefault()
       const s = live.current
-      const { level: lvl, paused: isPaused, onMiss: miss } = props.current
-      if (isPaused || s.phase !== 'climb') return
-      const now = performance.now()
-      s.lastInput = now
-      const { total, step } = feedWheel(s.wheelTotal, wheelPixels(e, lvl === 1))
+      if (props.current.paused || (s.phase !== 'up' && s.phase !== 'down')) return
+      s.lastInput = performance.now()
+      const { total, step } = feedWheel(s.wheelTotal, wheelPixels(e))
       s.wheelTotal = total
-      if (step === 1) {
-        s.queue = Math.min(MAX_QUEUE, Math.max(0, s.queue) + 1)
-      } else if (step === -1) {
-        // Wrong way (levels 2-3 only): slip down one rung and show how to roll the wheel.
-        s.wrongUntil = now + WRONG_WAY_HINT_MS
-        s.queue = -1
-        if (s.target > 0 && !s.missedThisSlip) {
-          s.missedThisSlip = true
-          miss('Roll the wheel toward you!')
-        }
-      }
+      if (step === 0) return
+      // Scrolling up (wheel rolled away, deltaY < 0) climbs up, like moving up a page.
+      const dir = -step
+      s.queue = Math.sign(s.queue) === dir ? Math.max(-MAX_QUEUE, Math.min(MAX_QUEUE, s.queue + dir)) : dir
     }
     el.addEventListener('wheel', onWheel, { passive: false })
     return () => el.removeEventListener('wheel', onWheel)
@@ -109,25 +97,23 @@ export function ScrollClimb({ level, onSuccess, onMiss, paused }: GameProps) {
       const s = live.current
       const lvl = props.current.level
 
-      if (s.phase === 'climb') {
+      if (s.phase === 'up' || s.phase === 'down') {
         const near = Math.abs(s.target - s.pos) < NEXT_STEP_AT
-        if (s.queue > 0 && near) {
-          s.queue -= 1
-          if (s.target < s.rungs) {
-            s.target += 1
-            s.missedThisSlip = false
-            audio.rung(s.target)
-          }
-        } else if (s.queue < 0 && near) {
-          s.queue = 0
-          if (s.target > 0) {
-            s.target -= 1
-            audio.slip()
+        if (s.queue !== 0 && near) {
+          const dir = Math.sign(s.queue)
+          s.queue -= dir
+          const next = s.target + dir
+          if (next >= 0 && next <= s.rungs) {
+            s.target = next
+            audio.rung(next)
+          } else {
+            s.queue = 0 // already at the top or the ground
           }
         }
-        // Level 3: resting too long, the climber slowly slides down.
+        // Level 3, on the way up: resting too long, the climber slowly slides down.
         if (
           lvl === 3 &&
+          s.phase === 'up' &&
           s.queue === 0 &&
           s.target > 0 &&
           s.target === s.pos &&
@@ -139,35 +125,35 @@ export function ScrollClimb({ level, onSuccess, onMiss, paused }: GameProps) {
           audio.slip()
         }
         const diff = s.target - s.pos
-        const step = (diff > 0 ? CLIMB_SPEED : SLIP_SPEED) * dt
+        const step = CLIMB_SPEED * dt
         s.pos = Math.abs(diff) <= step ? s.target : s.pos + Math.sign(diff) * step
 
-        if (s.target === s.rungs && s.pos === s.rungs) {
+        if (s.phase === 'up' && s.target === s.rungs && s.pos === s.rungs) {
+          s.phase = 'grab'
+          s.phaseUntil = now + GRAB_MS
+          s.queue = 0
+          s.wheelTotal = 0
+          audio.hover()
+        } else if (s.phase === 'down' && s.target === 0 && s.pos === 0) {
           s.phase = 'cheer'
           s.phaseUntil = now + CHEER_MS
           s.queue = 0
           s.wheelTotal = 0
           props.current.onSuccess()
         }
-      } else if (s.phase === 'cheer') {
-        if (now >= s.phaseUntil) {
+      } else if (now >= s.phaseUntil) {
+        if (s.phase === 'grab') {
           s.phase = 'down'
-          s.target = 0
-          audio.whee()
-        }
-      } else {
-        s.pos = Math.max(0, s.pos - SLIDE_SPEED * dt)
-        if (s.pos === 0) {
-          // Back on the ground: a fresh climb, sized for the level we are on now.
-          s.phase = 'climb'
+          s.lastInput = now
+        } else {
+          // A fresh climb, sized for the level we are on now.
+          s.phase = 'up'
           s.rungs = RUNGS[props.current.level]
-          s.queue = 0
-          s.wheelTotal = 0
           s.lastInput = now
         }
       }
 
-      const hint = s.phase === 'climb' && (now - s.lastInput > HINT_IDLE_MS || now < s.wrongUntil)
+      const hint = (s.phase === 'up' || s.phase === 'down') && now - s.lastInput > HINT_IDLE_MS
       setView((v) =>
         v.pos === s.pos && v.target === s.target && v.rungs === s.rungs && v.phase === s.phase && v.hint === hint
           ? v
@@ -187,8 +173,13 @@ export function ScrollClimb({ level, onSuccess, onMiss, paused }: GameProps) {
   const friendSize = 96
   const topY = feetY(layout, view.rungs)
   const cheering = view.phase === 'cheer'
+  const friendCheers = view.phase === 'grab'
+  /** The climber holds the snack from the moment the friend hands it over until home. */
+  const carrying = view.phase === 'grab' || view.phase === 'down' || cheering
+  const snackSize = Math.round(climberSize * 0.55)
+  const goingDown = view.phase === 'down'
   // Arms and legs: tip side to side once per rung while moving.
-  const moving = view.phase === 'climb' && view.pos !== view.target
+  const moving = (view.phase === 'up' || goingDown) && view.pos !== view.target
   const tilt = moving ? Math.sin(view.pos * Math.PI * 2) * 9 : 0
   const hintLeft = Math.max(12, cx - 320)
 
@@ -201,6 +192,7 @@ export function ScrollClimb({ level, onSuccess, onMiss, paused }: GameProps) {
       data-rung={view.target}
       data-rungs={view.rungs}
       data-phase={view.phase}
+      data-hint-direction={goingDown ? 'down' : 'up'}
     >
       {w > 0 && h > 0 && (
         <div
@@ -217,9 +209,15 @@ export function ScrollClimb({ level, onSuccess, onMiss, paused }: GameProps) {
             data-testid="climb-friend"
             data-awake="true"
           >
-            <div className={cheering ? 'climb-cheer' : undefined}>
-              <Sprite name={theme.name === 'farm' ? 'mascot' : 'animal'} size={friendSize} animated={!cheering} />
+            <div className={friendCheers ? 'climb-cheer' : undefined}>
+              <Sprite name={theme.name === 'farm' ? 'mascot' : 'animal'} size={friendSize} animated={!friendCheers} />
             </div>
+            {/* the snack to fetch, held out by the friend until the climber takes it */}
+            {!carrying && (
+              <div className="animate-bob absolute" style={{ left: -snackSize * 0.55, bottom: friendSize * 0.15 }} data-testid="climb-snack">
+                <Sprite name="food" size={snackSize} />
+              </div>
+            )}
           </div>
 
           {/* the climber */}
@@ -239,6 +237,15 @@ export function ScrollClimb({ level, onSuccess, onMiss, paused }: GameProps) {
                 <Sprite name="critter" size={climberSize} />
               </div>
             </div>
+            {carrying && (
+              <div
+                className={`absolute ${view.phase === 'grab' ? 'animate-pop' : ''}`}
+                style={{ left: climberSize / 2 - snackSize / 2, top: -snackSize * 0.75 }}
+                data-testid="climb-snack-carried"
+              >
+                <Sprite name="food" size={snackSize} />
+              </div>
+            )}
             {cheering && <Sparkles size={climberSize} />}
           </div>
         </div>
@@ -251,10 +258,10 @@ export function ScrollClimb({ level, onSuccess, onMiss, paused }: GameProps) {
           data-testid="scroll-hint"
         >
           <div className="rounded-[40%] bg-(--surface)/85 p-4 shadow-xl">
-            <MouseHint size={110} />
+            <MouseHint size={110} direction={goingDown ? 'down' : 'up'} />
           </div>
           <div className="rounded-full bg-(--accent) px-5 py-2 text-2xl font-extrabold text-(--accent-text) shadow-lg">
-            {level === 1 ? 'Roll the wheel!' : 'Roll it toward you!'}
+            {goingDown ? 'Scroll down to climb down!' : 'Scroll up to climb up!'}
           </div>
         </div>
       )}

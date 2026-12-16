@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { continueIfBreak } from './levels.js'
 
 /** Collect console errors and page crashes; each test asserts there are none. */
 function watchErrors(page: Page): string[] {
@@ -44,6 +45,7 @@ async function feedTimes(page: Page, n: number, startAt: number) {
   for (let i = 1; i <= n; i++) {
     await feed(page)
     await expect(progress(page)).toHaveAttribute('data-total', String(startAt + i))
+    await continueIfBreak(page)
   }
 }
 
@@ -160,6 +162,7 @@ async function catchBee(page: Page, expected: number, minGardenY = -Infinity) {
     await page.mouse.click(p!.x, p!.y)
     await expect(progress(page)).toHaveAttribute('data-total', String(expected), { timeout: 500 })
   }).toPass({ timeout: 10_000 })
+  await continueIfBreak(page)
 }
 
 async function catchTimes(page: Page, n: number, startAt: number) {

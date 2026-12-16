@@ -278,10 +278,11 @@ function FarmScene({ theme, layout, width, cx }: SceneProps) {
 /** Where the friend waits at the top, relative to the ladder's middle. */
 export const FRIEND_DX = 130
 
-/** A computer mouse with its wheel lit up and an arrow showing the wheel rolling toward you. */
-export function MouseHint({ size = 150 }: { size?: number }) {
+/** A computer mouse with its wheel lit up, its ridges rolling and an arrow showing which way to scroll. */
+export function MouseHint({ size = 150, direction = 'up' }: { size?: number; direction?: 'up' | 'down' }) {
+  const up = direction === 'up'
   return (
-    <svg width={size} height={size * 1.25} viewBox="0 0 120 150" aria-hidden="true" overflow="visible">
+    <svg width={(size * 140) / 120} height={size * 1.25} viewBox="0 0 140 150" aria-hidden="true" overflow="visible">
       <defs>
         <clipPath id="climb-wheel-clip">
           <rect x="51" y="24" width="18" height="40" rx="9" />
@@ -294,17 +295,24 @@ export function MouseHint({ size = 150 }: { size?: number }) {
       <rect x="45" y="18" width="30" height="52" rx="15" fill="var(--accent)" className="climb-wheel-glow" />
       <rect x="51" y="24" width="18" height="40" rx="9" fill="#475569" />
       <g clipPath="url(#climb-wheel-clip)">
-        <g className="climb-wheel-roll">
+        <g className={up ? 'climb-wheel-roll-up' : 'climb-wheel-roll'}>
           {Array.from({ length: 8 }, (_, i) => (
             <rect key={i} x="51" y={8 + i * 10} width="18" height="4" rx="2" fill="#cbd5e1" />
           ))}
         </g>
       </g>
-      {/* arrow: roll it toward you */}
-      <g className="climb-arrow">
-        <path d="M60 78 V112" stroke="var(--accent)" strokeWidth="10" strokeLinecap="round" />
-        <path d="M44 100 L60 120 L76 100" stroke="var(--accent)" strokeWidth="10" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      </g>
+      {/* arrow: the way to scroll, beside the mouse so it reads clearly */}
+      {up ? (
+        <g className="climb-arrow-up">
+          <path d="M118 112 V58" stroke="var(--accent)" strokeWidth="10" strokeLinecap="round" />
+          <path d="M102 74 L118 54 L134 74" stroke="var(--accent)" strokeWidth="10" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+      ) : (
+        <g className="climb-arrow">
+          <path d="M118 42 V96" stroke="var(--accent)" strokeWidth="10" strokeLinecap="round" />
+          <path d="M102 80 L118 100 L134 80" stroke="var(--accent)" strokeWidth="10" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+      )}
     </svg>
   )
 }

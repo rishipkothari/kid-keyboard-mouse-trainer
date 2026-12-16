@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { continueIfBreak } from './levels.js'
 
 /** Collect console errors and page crashes; each test asserts there are none. */
 function watchErrors(page: Page): string[] {
@@ -76,6 +77,7 @@ test.describe('Key Critters', () => {
     for (let i = 1; i <= 10; i++) {
       await pressShownKey(page)
       await expect(page.getByTestId('progress')).toHaveAttribute('data-total', String(i))
+      await continueIfBreak(page)
     }
     await expect(page.getByTestId('level-badge')).toHaveAttribute('data-level', '2')
     await expect(display).toHaveAttribute('data-key-set', 'abcdefghijklmnopqrstuvwxyz'.split('').join(' '))
@@ -84,6 +86,7 @@ test.describe('Key Critters', () => {
     for (let i = 11; i <= 20; i++) {
       await pressShownKey(page)
       await expect(page.getByTestId('progress')).toHaveAttribute('data-total', String(i))
+      await continueIfBreak(page)
     }
     await expect(page.getByTestId('level-badge')).toHaveAttribute('data-level', '3')
     await expect(page.getByTestId('celebration')).toHaveCount(0)
@@ -151,6 +154,7 @@ test.describe('Spell the Word', () => {
     for (let i = 0; i < 5; i++) {
       words.push(await spellCurrentWord(page, i))
       await expect(page.getByTestId('progress')).toHaveAttribute('data-total', String(i + 1))
+      await continueIfBreak(page)
     }
     await expect(page.getByTestId('level-badge')).toHaveAttribute('data-level', '2')
     await expect(page.getByTestId('celebration')).toHaveCount(0)

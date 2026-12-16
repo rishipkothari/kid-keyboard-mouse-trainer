@@ -14,16 +14,14 @@ const PX_PER_LINE = 40
 const PX_PER_PAGE = 400
 
 /** The wheel's vertical movement in pixels, whatever unit the browser reports. */
-export function wheelPixels(e: Pick<WheelEvent, 'deltaY' | 'deltaX' | 'deltaMode'>, anyDirection: boolean): number {
+export function wheelPixels(e: Pick<WheelEvent, 'deltaY' | 'deltaMode'>): number {
   const unit = e.deltaMode === 1 ? PX_PER_LINE : e.deltaMode === 2 ? PX_PER_PAGE : 1
-  // At level 1 every way of turning the wheel climbs, including a sideways trackpad swipe.
-  const delta = anyDirection ? Math.abs(e.deltaY) + Math.abs(e.deltaX) : e.deltaY
-  return delta * unit
+  return e.deltaY * unit
 }
 
 /**
  * Adds one wheel event to the running total. Returns the new total and a step:
- * +1 (wheel turned toward you, enough for a rung), -1 (away from you), or 0 (not enough yet).
+ * +1 (scrolled down, enough for a rung), -1 (scrolled up), or 0 (not enough yet).
  * Turning the other way starts the total over, and each event gives at most one step.
  */
 export function feedWheel(total: number, px: number): { total: number; step: -1 | 0 | 1 } {

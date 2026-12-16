@@ -15,14 +15,16 @@ import { StickerArt, StickerBook, addSticker, loadCollection, stickerChoices, ty
 type Phase = 'gift' | 'bubbles' | 'sticker' | 'book'
 
 const COLORS = ['#f87171', '#facc15', '#4ade80', '#60a5fa', '#c084fc', '#fb923c', '#f472b6', '#22d3ee']
-const BUBBLE_COUNT = 10
+/** Few and slow, so a small child can pop them all without chasing them off the top. */
+const BUBBLE_COUNT = 6
 const GIFT_OPEN_MS = 650
 const POP_MS = 450
 
 interface Props {
   /** The game's own object, shown floating by and inside the bubbles */
   object: SpriteName
-  onPlayAgain: () => void
+  /** Left out when the child chose to go home: the book then offers only Home. */
+  onPlayAgain?: () => void
   onHome: () => void
 }
 
@@ -95,10 +97,10 @@ interface Bubble {
 function makeBubbles(): Bubble[] {
   return Array.from({ length: BUBBLE_COUNT }, (_, i) => ({
     id: i,
-    left: 6 + ((i * 37) % 80) + Math.random() * 6,
-    size: 100 + Math.random() * 50,
-    delay: 0.3 + i * 0.45,
-    seconds: 6.5 + Math.random() * 2,
+    left: 8 + ((i * 47) % 76) + Math.random() * 6,
+    size: 120 + Math.random() * 40,
+    delay: 0.3 + i * 0.8,
+    seconds: 15 + Math.random() * 3,
     color: COLORS[i % COLORS.length],
     popped: false,
     gone: false,
@@ -271,7 +273,7 @@ export function Celebration({ object, onPlayAgain, onHome }: Props) {
                   style={
                     {
                       left: `${b.left}%`,
-                      bottom: -b.size - 20,
+                      bottom: -b.size * 0.6, // peeking up from the bottom, so they're poppable right away
                       '--rise-s': `${b.seconds}s`,
                       '--rise-delay': `${b.delay}s`,
                     } as CSSProperties
@@ -328,10 +330,17 @@ export function Celebration({ object, onPlayAgain, onHome }: Props) {
           <h2 className="text-4xl font-extrabold">Your sticker book</h2>
           <StickerBook collection={collection} on={theme} highlight={picked} size={56} />
           <div className="flex gap-4">
-            <button type="button" onClick={onPlayAgain} data-testid="play-again" className={`${button} bg-(--accent) text-(--accent-text)`}>
-              Play again
-            </button>
-            <button type="button" onClick={onHome} data-testid="celebration-home" className={`${button} bg-(--bg)/60 text-(--text)`}>
+            {onPlayAgain && (
+              <button type="button" onClick={onPlayAgain} data-testid="play-again" className={`${button} bg-(--accent) text-(--accent-text)`}>
+                Play again
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onHome}
+              data-testid="celebration-home"
+              className={`${button} ${onPlayAgain ? 'bg-(--bg)/60 text-(--text)' : 'bg-(--accent) text-(--accent-text)'}`}
+            >
               Home
             </button>
           </div>

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { continueIfBreak } from './levels.js'
 
 // Stage 2: Touch the Firefly, Follow the Firefly, Pop the Balloon, Wake the Animal,
 // plus the shell's level-up and counter flow (played through Pop the Balloon).
@@ -32,6 +33,7 @@ async function holdOnFirefly(page: Page, expected: number) {
     if (box) await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
     await page.waitForTimeout(30)
   }
+  await continueIfBreak(page)
 }
 
 for (const id of ['touch', 'firefly'] as const) {
@@ -94,7 +96,7 @@ test('firefly: the friend keeps moving', async ({ page }) => {
 // --- Pop the Balloon ---
 
 /** Click a balloon that is fully on screen until the score reaches `expected`. */
-async function popBalloon(page: Page, expected: number) {
+async function popBalloon(page: Page, expected: number, autoContinue = true) {
   const progress = page.getByTestId('progress')
   await expect(async () => {
     const main = (await page.locator('main').boundingBox())!
@@ -109,6 +111,7 @@ async function popBalloon(page: Page, expected: number) {
     await page.mouse.click(onScreen[0].x, onScreen[0].y)
     await expect(progress).toHaveAttribute('data-total', String(expected), { timeout: 300 })
   }).toPass({ timeout: 15_000, intervals: [100] })
+  if (autoContinue) await continueIfBreak(page)
 }
 
 test('balloon: clicking pops it, clicking the sky does nothing, 10 pops reach level 2', async ({ page }) => {
@@ -157,8 +160,14 @@ test('shell via balloons: counter fills with balloons, level-up empties it, a mi
   await expect(page.getByTestId('feedback')).toHaveAttribute('data-kind', 'encourage', { timeout: 20_000 })
   await expect(counter).toHaveAttribute('data-progress', '4')
 
-  // The 10th pop moves up a level and empties the counter. No celebration until level 3 is done.
-  for (let n = 5; n <= 10; n++) await popBalloon(page, n)
+  // The 10th pop ends level 1 with a break: the counter stays full until the child presses the arrow.
+  for (let n = 5; n <= 9; n++) await popBalloon(page, n)
+  await popBalloon(page, 10, false)
+  await expect(page.getByTestId('level-break')).toHaveAttribute('data-level', '1')
+  await expect(filled).toHaveCount(10)
+  await expect(page.getByTestId('break-home')).toBeVisible()
+  await page.getByTestId('break-next').click({ force: true })
+  await expect(page.getByTestId('level-break')).toHaveCount(0)
   await expect(page.getByTestId('level-up')).toHaveText('Level 2!')
   await expect(level).toHaveAttribute('data-level', '2')
   await expect(counter).toHaveAttribute('data-progress', '0')
@@ -177,6 +186,7 @@ const sleeping = (page: Page) => page.locator('[data-testid="animal"][data-awake
 async function wakeOne(page: Page, expected: number) {
   await sleeping(page).first().dblclick()
   await expect(page.getByTestId('progress')).toHaveAttribute('data-total', String(expected))
+  await continueIfBreak(page)
 }
 
 test('animal: a single click wiggles (a miss), a double-click wakes, 10 wakes reach level 2', async ({ page }) => {

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { continueIfBreak } from './levels.js'
 
 // The end-of-game treat (gift, bubbles, sticker pick, sticker book), the home sticker book,
 // themed titles and counters. Played through Spell the Word: 5 words a level, the quickest full game.
@@ -18,6 +19,8 @@ async function spellWord(page: Page, count: number) {
   await expect(game).toHaveAttribute('data-ready', 'true')
   const word = (await game.getAttribute('data-word'))!
   for (const ch of word) await page.keyboard.press(ch)
+  await expect(page.getByTestId('progress')).toHaveAttribute('data-total', String(count + 1))
+  await continueIfBreak(page)
 }
 
 test('finishing level 3 opens the treat: gift, bubbles, pick a sticker, sticker book, play again', async ({ page }) => {
@@ -41,7 +44,8 @@ test('finishing level 3 opens the treat: gift, bubbles, pick a sticker, sticker 
   await expect(treat).toHaveAttribute('data-phase', 'bubbles')
   const bubble = page.locator('[data-testid="bubble"][data-popped="false"]').first()
   await expect(bubble).toBeVisible()
-  await page.waitForTimeout(1500) // let it rise into view
+  const viewH = page.viewportSize()!.height
+  await expect.poll(async () => (await bubble.boundingBox())!.y + 80).toBeLessThan(viewH) // risen into view
   const box = (await bubble.boundingBox())!
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
   await expect(page.locator('[data-testid="bubble"][data-popped="true"]')).toHaveCount(1)
@@ -75,6 +79,53 @@ test('finishing level 3 opens the treat: gift, bubbles, pick a sticker, sticker 
   await page.getByTestId('close-sticker-book').click()
   await expect(page.getByTestId('sticker-book')).toHaveCount(0)
   expect(errors).toEqual([])
+})
+
+test('the break after level 1 can go home by way of the treat, which then offers only Home', async ({ page }) => {
+  test.setTimeout(120_000)
+  const errors = watchErrors(page)
+  await page.goto('/')
+  await page.getByTestId('card-spell').click()
+  for (let i = 0; i < 5; i++) {
+    const game = page.getByTestId('spell-word')
+    await expect(game).toHaveAttribute('data-count', String(i))
+    await expect(game).toHaveAttribute('data-ready', 'true')
+    for (const ch of (await game.getAttribute('data-word'))!) await page.keyboard.press(ch)
+  }
+  const brk = page.getByTestId('level-break')
+  await expect(brk).toHaveAttribute('data-level', '1')
+  // Typing more doesn't skip the break or score.
+  await page.keyboard.press('a')
+  await expect(page.getByTestId('progress')).toHaveAttribute('data-total', '5')
+
+  await page.getByTestId('break-home').click()
+  const treat = page.getByTestId('celebration')
+  await expect(treat).toHaveAttribute('data-phase', 'gift')
+  await page.getByTestId('gift-box').click()
+  await page.getByTestId('skip-bubbles').click()
+  await page.getByTestId('sticker-choice').first().click({ force: true })
+  await expect(treat).toHaveAttribute('data-phase', 'book')
+  await expect(page.getByTestId('play-again')).toHaveCount(0)
+  await page.getByTestId('celebration-home').click()
+  await expect(page.getByTestId('game-grid')).toBeVisible()
+  await expect(page.getByTestId('open-sticker-book')).toHaveAttribute('data-count', '1')
+  expect(errors).toEqual([])
+})
+
+test('the right arrow key also goes on from the break', async ({ page }) => {
+  await page.goto('/')
+  await page.getByTestId('card-spell').click()
+  for (let i = 0; i < 5; i++) {
+    const game = page.getByTestId('spell-word')
+    await expect(game).toHaveAttribute('data-count', String(i))
+    await expect(game).toHaveAttribute('data-ready', 'true')
+    for (const ch of (await game.getAttribute('data-word'))!) await page.keyboard.press(ch)
+  }
+  await expect(page.getByTestId('level-break')).toBeVisible()
+  await page.waitForTimeout(1000)
+  await page.keyboard.press('ArrowRight')
+  await expect(page.getByTestId('level-break')).toHaveCount(0)
+  await expect(page.getByTestId('level-badge')).toHaveAttribute('data-level', '2')
 })
 
 test('titles and counters follow the theme: firefly in the forest, comet in space', async ({ page }) => {

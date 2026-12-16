@@ -1,7 +1,8 @@
 // === GAME SHELL ===
 // Wraps every game: HUD, scoring, levels, sounds, messages and the end-of-game treat.
-// Each level is `game.goal` successes. Levels 1 and 2 end with a "Level N!" banner and an empty counter;
-// level 3 ends the game with the treat. Playing again starts over at level 1.
+// Each level is `game.goal` successes. Levels 1 and 2 end with a break: go on to the next level, or go home
+// by way of the treat (present, bubbles, a sticker). Level 3 ends the game with the treat. Playing again
+// starts over at level 1.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAudio } from '../audio/useAudio'
 import { gameTitle, type GameDef } from '../games/registry'
@@ -10,6 +11,7 @@ import { useTheme } from '../themes/ThemeContext'
 import { Celebration } from './Celebration'
 import { Feedback, type FeedbackMessage } from './Feedback'
 import { Hud } from './Hud'
+import { LevelBreak } from './LevelBreak'
 import { ENCOURAGEMENT, SUCCESS, pick, useDifficulty } from './useDifficulty'
 
 const MESSAGE_MS = 1200
@@ -17,7 +19,7 @@ const LEVEL_MESSAGE_MS = 1600
 
 interface Props {
   game: GameDef
-  /** True while the end-of-game treat shows */
+  /** True while the treat shows (App's 'complete' screen) */
   completed: boolean
   onComplete: () => void
   onContinue: () => void
@@ -28,8 +30,12 @@ export function GameShell({ game, completed, onComplete, onContinue, onHome }: P
   const audio = useAudio()
   const theme = useTheme()
   const difficulty = useDifficulty(game.goal)
-  const { recordSuccess, restart } = difficulty
+  const { recordSuccess, nextLevel, restart } = difficulty
   const [round, setRound] = useState(0)
+  /** A finished level 1 or 2 waiting for the child's choice */
+  const [onBreak, setOnBreak] = useState(false)
+  /** The treat came from the break's home button, so it ends at home rather than offering a new game */
+  const [leaving, setLeaving] = useState(false)
   const [message, setMessage] = useState<FeedbackMessage | null>(null)
   const messageId = useRef(0)
 
@@ -53,14 +59,14 @@ export function GameShell({ game, completed, onComplete, onContinue, onHome }: P
     if (outcome === 'complete') {
       setMessage(null)
       onComplete() // the treat plays its own celebration
-    } else if (outcome === 'levelUp') {
-      audio.levelUp()
-      show(`Level ${difficulty.level + 1}!`, 'level')
+    } else if (outcome === 'levelDone') {
+      setMessage(null)
+      setOnBreak(true) // the break plays its own fanfare
     } else if (outcome === 'progress') {
       audio.success()
       show(pick(SUCCESS), 'success')
     }
-  }, [audio, difficulty.level, onComplete, recordSuccess, show])
+  }, [audio, onComplete, recordSuccess, show])
 
   const onMiss = useCallback(
     (text?: string) => {
@@ -69,6 +75,18 @@ export function GameShell({ game, completed, onComplete, onContinue, onHome }: P
     },
     [audio, show],
   )
+
+  const continueToNext = useCallback(() => {
+    setOnBreak(false)
+    nextLevel()
+    show(`Level ${difficulty.level + 1}!`, 'level')
+  }, [difficulty.level, nextLevel, show])
+
+  const homeWithTreat = useCallback(() => {
+    setOnBreak(false)
+    setLeaving(true)
+    onComplete()
+  }, [onComplete])
 
   const playAgain = useCallback(() => {
     restart()
@@ -93,9 +111,12 @@ export function GameShell({ game, completed, onComplete, onContinue, onHome }: P
       <main className="relative flex-1 overflow-hidden">
         <Scenery />
         {/* key={round} gives each new game a fresh board. */}
-        <Game key={round} level={difficulty.level} onSuccess={onSuccess} onMiss={onMiss} paused={completed} />
+        <Game key={round} level={difficulty.level} onSuccess={onSuccess} onMiss={onMiss} paused={completed || onBreak} />
         <Feedback message={message} />
-        {completed && <Celebration object={game.counter} onPlayAgain={playAgain} onHome={onHome} />}
+        {onBreak && !completed && (
+          <LevelBreak level={difficulty.level} goal={game.goal} counter={game.counter} onNext={continueToNext} onHome={homeWithTreat} />
+        )}
+        {completed && <Celebration object={game.counter} onPlayAgain={leaving ? undefined : playAgain} onHome={onHome} />}
       </main>
     </div>
   )

@@ -1,6 +1,9 @@
 /* Climb the Tree: wheel hint, climbing wiggle, friend's cheer and sparkles. Class names start with climb-. */
 
-/* The hint's wheel ridges roll down, over and over. */
+/* The hint's wheel ridges roll the way to scroll, over and over. */
+.climb-wheel-roll-up {
+  animation: climb-roll 0.7s linear infinite reverse;
+}
 .climb-wheel-roll {
   animation: climb-roll 0.7s linear infinite;
 }
@@ -22,6 +25,14 @@
   0% { transform: translateY(-8px); opacity: 0.2; }
   60% { transform: translateY(6px); opacity: 1; }
   100% { transform: translateY(10px); opacity: 0; }
+}
+.climb-arrow-up {
+  animation: climb-arrow-up 1s ease-in-out infinite;
+}
+@keyframes climb-arrow-up {
+  0% { transform: translateY(8px); opacity: 0.2; }
+  60% { transform: translateY(-6px); opacity: 1; }
+  100% { transform: translateY(-10px); opacity: 0; }
 }
 .climb-hint {
   animation: climb-hint-in 0.35s ease-out both;

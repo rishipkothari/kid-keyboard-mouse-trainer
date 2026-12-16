@@ -1,6 +1,7 @@
 // === DIFFICULTY ===
 // Shared by every game: 3 levels, each one a fixed number of successes (the game's goal).
-// Finishing a level moves up and empties the counter; finishing level 3 ends the game with a treat.
+// Finishing level 1 or 2 pauses for a break (the counter stays full) until nextLevel() moves up and
+// empties it; finishing level 3 ends the game with a treat.
 // Misses never reset progress or lower the level.
 import { useCallback, useRef, useState } from 'react'
 
@@ -21,20 +22,21 @@ export interface LevelState {
   progress: number
 }
 
-/** What a success did: counted one, finished a level (and moved up), or finished level 3. */
-export type Outcome = 'progress' | 'levelUp' | 'complete'
+/** What a success did: counted one, finished level 1 or 2 (a break comes next), or finished level 3. */
+export type Outcome = 'progress' | 'levelDone' | 'complete'
 
 /** Pure step function, kept separate so it's easy to test or reuse. */
 export function applySuccess(state: LevelState, goal: number): { next: LevelState; outcome: Outcome } {
   const progress = state.progress + 1
   if (progress < goal) return { next: { ...state, progress }, outcome: 'progress' }
-  if (state.level < MAX_LEVEL) return { next: { level: (state.level + 1) as Level, progress: 0 }, outcome: 'levelUp' }
-  return { next: { ...state, progress }, outcome: 'complete' }
+  return { next: { ...state, progress }, outcome: state.level < MAX_LEVEL ? 'levelDone' : 'complete' }
 }
 
 export interface Difficulty extends LevelState {
-  /** Records a success and says what it did. Ignored (returns null) once the game is complete. */
+  /** Records a success and says what it did. Ignored (returns null) while the level is full. */
   recordSuccess: () => Outcome | null
+  /** After a break: up one level with an empty counter. */
+  nextLevel: () => void
   /** Back to level 1 with an empty counter, for a new game. */
   restart: () => void
 }
@@ -48,17 +50,25 @@ export function useDifficulty(goal: number): Difficulty {
 
   const recordSuccess = useCallback(() => {
     const s = stateRef.current
-    if (s.level === MAX_LEVEL && s.progress >= goal) return null
+    if (s.progress >= goal) return null
     const { next, outcome } = applySuccess(s, goal)
     stateRef.current = next
     setState(next)
     return outcome
   }, [goal])
 
+  const nextLevel = useCallback(() => {
+    const s = stateRef.current
+    if (s.level >= MAX_LEVEL) return
+    const next: LevelState = { level: (s.level + 1) as Level, progress: 0 }
+    stateRef.current = next
+    setState(next)
+  }, [])
+
   const restart = useCallback(() => {
     stateRef.current = START
     setState(START)
   }, [])
 
-  return { ...state, recordSuccess, restart }
+  return { ...state, recordSuccess, nextLevel, restart }
 }
