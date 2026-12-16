@@ -10,8 +10,8 @@ import { randomBetween, useElementSize, useFrameLoop, useLatest, useTimeouts } f
 import './stage2/stage2.css'
 import type { GameProps } from './types'
 
-/** Balloon body width (px). */
-const BALLOON_SIZE: Record<Level, number> = { 1: 80, 2: 55, 3: 40 }
+/** Balloon body width (px): 2x and 3x the first play-test sizes at levels 1 and 2, then a step down. */
+const BALLOON_SIZE: Record<Level, number> = { 1: 160, 2: 165, 3: 120 }
 /** Seconds for a balloon to float from bottom to top (varies ±15%). */
 const RISE_SECONDS: Record<Level, number> = { 1: 9, 2: 6.5, 3: 4.5 }
 /** Seconds between new balloons while there's room for more. */

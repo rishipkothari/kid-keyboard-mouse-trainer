@@ -91,6 +91,16 @@ export const sounds = {
     note(G5, 0.42, 0.6, { type: 'triangle', gain: 0.22 })
     shimmer(0.45, 8)
   },
+  /** Quick bright pop for a bubble. */
+  pop(): void {
+    note(700 + Math.random() * 300, 0, 0.09, { slideTo: 1600, gain: 0.18, type: 'triangle' })
+    shimmer(0.04, 2)
+  },
+  /** A present opening: a whoosh up and a sparkle. */
+  unwrap(): void {
+    note(300, 0, 0.35, { slideTo: 1200, gain: 0.12 })
+    shimmer(0.3, 10)
+  },
   /** Full celebratory sequence for finishing a round. */
   complete(): void {
     const run = [C5, E5, G5, C6, E6, G6]

@@ -9,6 +9,7 @@ import { CatchTheBee } from './CatchTheBee'
 import { KeyCritters } from './KeyCritters'
 import { SpellTheWord } from './SpellTheWord'
 import { FallingStars } from './FallingStars'
+import type { SpriteName, ThemeName } from '../themes/themes'
 import type { GameProps } from './types'
 
 export type GameId = 'touch' | 'firefly' | 'balloon' | 'animal' | 'monster' | 'bee' | 'keys' | 'spell' | 'stars'
@@ -19,22 +20,68 @@ export interface GameDef {
   /** Short skill label for the home card */
   skill: string
   device: 'mouse' | 'keyboard'
-  /** Successes needed to finish a round */
+  /** Title when the theme has its own name for the game's object (e.g. the space firefly is a comet) */
+  themeTitles?: Partial<Record<ThemeName, string>>
+  /** Successes needed to finish each level */
   goal: number
+  /** The theme sprite the HUD counter is made of: the object the child is catching, popping or feeding */
+  counter: SpriteName
   component: ComponentType<GameProps>
 }
 
 export const GAMES: GameDef[] = [
-  { id: 'touch', title: 'Touch the Firefly', skill: 'Point the mouse', device: 'mouse', goal: 10, component: TouchTheFirefly },
-  { id: 'firefly', title: 'Follow the Firefly', skill: 'Follow with the mouse', device: 'mouse', goal: 10, component: FollowTheFirefly },
-  { id: 'balloon', title: 'Pop the Balloon', skill: 'Click', device: 'mouse', goal: 10, component: PopTheBalloon },
-  { id: 'animal', title: 'Wake the Animal', skill: 'Double-click', device: 'mouse', goal: 8, component: WakeTheAnimal },
-  { id: 'monster', title: 'Feed the Monster', skill: 'Drag and drop', device: 'mouse', goal: 8, component: FeedTheMonster },
-  { id: 'bee', title: 'Catch the Bee', skill: 'Aim and scroll', device: 'mouse', goal: 10, component: CatchTheBee },
-  { id: 'keys', title: 'Key Critters', skill: 'Press a key', device: 'keyboard', goal: 10, component: KeyCritters },
-  { id: 'spell', title: 'Spell the Word', skill: 'Type a word', device: 'keyboard', goal: 5, component: SpellTheWord },
-  { id: 'stars', title: 'Falling Stars', skill: 'Type fast', device: 'keyboard', goal: 10, component: FallingStars },
+  {
+    id: 'touch',
+    title: 'Touch the Firefly',
+    themeTitles: { space: 'Touch the Comet', farm: 'Touch the Butterfly' },
+    skill: 'Point the mouse',
+    device: 'mouse',
+    goal: 10,
+    counter: 'target',
+    component: TouchTheFirefly,
+  },
+  {
+    id: 'firefly',
+    title: 'Follow the Firefly',
+    themeTitles: { space: 'Follow the Comet', farm: 'Follow the Butterfly' },
+    skill: 'Follow with the mouse',
+    device: 'mouse',
+    goal: 10,
+    counter: 'target',
+    component: FollowTheFirefly,
+  },
+  { id: 'balloon', title: 'Pop the Balloon', skill: 'Click', device: 'mouse', goal: 10, counter: 'balloon', component: PopTheBalloon },
+  {
+    id: 'animal',
+    title: 'Wake the Owl',
+    themeTitles: { space: 'Wake the Alien', farm: 'Wake the Piglet' },
+    skill: 'Double-click',
+    device: 'mouse',
+    goal: 10,
+    counter: 'animal',
+    component: WakeTheAnimal,
+  },
+  { id: 'monster', title: 'Feed the Monster', skill: 'Drag and drop', device: 'mouse', goal: 10, counter: 'food', component: FeedTheMonster },
+  { id: 'bee', title: 'Catch the Bee', skill: 'Aim and scroll', device: 'mouse', goal: 10, counter: 'bee', component: CatchTheBee },
+  {
+    id: 'keys',
+    title: 'Key Bunnies',
+    themeTitles: { space: 'Key Aliens', farm: 'Key Piglets' },
+    skill: 'Press a key',
+    device: 'keyboard',
+    goal: 10,
+    counter: 'critter',
+    component: KeyCritters,
+  },
+  // Words take longer than single catches, so a level is 5 words.
+  { id: 'spell', title: 'Spell the Word', skill: 'Type a word', device: 'keyboard', goal: 5, counter: 'star', component: SpellTheWord },
+  { id: 'stars', title: 'Falling Stars', skill: 'Type fast', device: 'keyboard', goal: 10, counter: 'star', component: FallingStars },
 ]
+
+/** The game's title in a theme, e.g. "Touch the Comet" in space. */
+export function gameTitle(game: GameDef, theme: ThemeName): string {
+  return game.themeTitles?.[theme] ?? game.title
+}
 
 export function getGame(id: GameId): GameDef {
   const game = GAMES.find((g) => g.id === id)

@@ -1,12 +1,14 @@
 // === HOME SCREEN ===
 // Title, theme picker and the grid of 9 game cards.
-import type { CSSProperties } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { useAudio } from '../audio/useAudio'
-import { GAMES, type GameId } from '../games/registry'
+import { GAMES, gameTitle, type GameId } from '../games/registry'
 import { ThemeContext } from '../themes/ThemeContext'
 import { Sprite } from '../themes/sprites/Sprite'
 import { THEMES, THEME_ORDER, themeVars, type ThemeChoice, type ThemeName } from '../themes/themes'
 import { GameIcon } from './GameIcon'
+import { useTheme } from '../themes/ThemeContext'
+import { STICKERS, StickerArt, StickerBook, collectedCount, loadCollection, type Collection } from './stickers'
 
 interface Props {
   choice: ThemeChoice
@@ -91,6 +93,50 @@ function ThemePicker({ choice, onChoose }: { choice: ThemeChoice; onChoose: (c: 
   )
 }
 
+/** Opens the sticker book: every sticker earned so far, and shadows of the rest. */
+function StickerBookButton() {
+  const theme = useTheme()
+  const [book, setBook] = useState<Collection | null>(null)
+  const count = collectedCount(loadCollection())
+  const cover = STICKERS.find((s) => s.theme === theme.name) ?? STICKERS[0]
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setBook(loadCollection())}
+        data-testid="open-sticker-book"
+        data-count={count}
+        className="flex cursor-pointer items-center gap-2 rounded-full bg-(--surface) py-1.5 pr-4 pl-2 text-lg font-bold shadow-md transition hover:scale-105"
+      >
+        <StickerArt sticker={cover} size={36} />
+        My stickers
+      </button>
+      {book && (
+        <div
+          className="fixed inset-0 z-40 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
+          onClick={() => setBook(null)}
+        >
+          <div
+            className="animate-pop flex max-h-full flex-col items-center gap-5 overflow-auto rounded-[2.5rem] bg-(--surface) px-8 py-8 text-(--text) shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 className="text-4xl font-extrabold">Your sticker book</h2>
+            <StickerBook collection={book} on={theme} size={56} />
+            <button
+              type="button"
+              onClick={() => setBook(null)}
+              data-testid="close-sticker-book"
+              className="cursor-pointer rounded-full bg-(--accent) px-8 py-3 text-2xl font-extrabold text-(--accent-text) shadow-lg transition hover:scale-105"
+            >
+              Done
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  )
+}
+
 export function Home({ choice, themeForGame, onChooseTheme, onPlay }: Props) {
   const audio = useAudio()
   const random = choice === 'random'
@@ -103,7 +149,8 @@ export function Home({ choice, themeForGame, onChooseTheme, onPlay }: Props) {
           <h1 className="text-4xl font-extrabold sm:text-5xl">Kids Computer Skills</h1>
           <p className="text-lg opacity-80">Pick a game to play!</p>
         </div>
-        <div className="ml-auto">
+        <div className="ml-auto flex flex-wrap items-center gap-3">
+          <StickerBookButton />
           <ThemePicker choice={choice} onChoose={onChooseTheme} />
         </div>
       </header>
@@ -129,7 +176,7 @@ export function Home({ choice, themeForGame, onChooseTheme, onPlay }: Props) {
                     {random && <Sprite name="mascot" size={30} />}
                   </span>
                   <GameIcon id={game.id} size={88} />
-                  <span className="text-xl leading-tight font-extrabold">{game.title}</span>
+                  <span className="text-xl leading-tight font-extrabold">{gameTitle(game, themeName)}</span>
                   <span className="opacity-75">{game.skill}</span>
                   <DeviceBadge device={game.device} />
                 </button>

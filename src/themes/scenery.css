@@ -1,0 +1,32 @@
+/* === Scenery: slow, quiet movement only === */
+.scn-drift {
+  animation: scn-drift 9s ease-in-out infinite;
+  opacity: 0;
+}
+@keyframes scn-drift {
+  0%, 100% { transform: translate(0, 0); opacity: 0; }
+  30% { opacity: 0.55; }
+  50% { transform: translate(30px, -24px); opacity: 0.35; }
+  70% { opacity: 0.55; }
+}
+.scn-twinkle {
+  animation: scn-twinkle 3.5s ease-in-out infinite;
+}
+@keyframes scn-twinkle {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 0.8; }
+}
+.scn-cloud {
+  animation: scn-cloud 90s linear infinite;
+}
+@keyframes scn-cloud {
+  from { transform: translateX(-20vw); }
+  to { transform: translateX(110vw); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scn-drift,
+  .scn-twinkle,
+  .scn-cloud {
+    animation: none;
+  }
+}

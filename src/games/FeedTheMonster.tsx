@@ -11,10 +11,19 @@ import type { GameProps } from './types'
 import './stage3/stage3.css'
 
 const FOOD_COUNT = { 1: 1, 2: 2, 3: 3 } as const
-/** Mouth target size per level (diameter, px), from the PRD. */
-const MOUTH_ZONE = { 1: 100, 2: 70, 3: 50 } as const
-/** Extra forgiveness around the mouth zone for small hands (px added to the radius). */
-const MOUTH_SLACK = 22
+/**
+ * Drop zone per level, as a fraction of the monster's size: level 1 is the whole monster
+ * (anywhere on it feeds it), then a big circle on the mouth, then just the mouth.
+ */
+const DROP_ZONE = {
+  1: { radius: 0.47, on: 'body' },
+  2: { radius: 0.27, on: 'mouth' },
+  3: { radius: 0.16, on: 'mouth' },
+} as const
+/** Where the middle of the monster's body sits in its art (fractions of its size). */
+const BODY_CENTER = { x: 0.5, y: 0.53 } as const
+/** Extra forgiveness beyond the drawn zone for small hands (px added to the radius). */
+const DROP_SLACK = 16
 const FOOD_SIZE = { 1: 130, 2: 112, 3: 96 } as const
 const EAT_MS = 450
 const CHOMP_MS = 650
@@ -74,8 +83,13 @@ export function FeedTheMonster({ level, onSuccess, onMiss, paused }: GameProps) 
   const monsterCx = w - monsterSize / 2 - Math.max(24, w * 0.06)
   const monsterTop = h / 2 - monsterSize / 2 + h * 0.03
   const mouth: Point = { x: monsterCx - monsterSize / 2 + monsterSize * MONSTER_MOUTH.x, y: monsterTop + monsterSize * MONSTER_MOUTH.y }
-  const zone = MOUTH_ZONE[level]
-  const hitRadius = zone / 2 + MOUTH_SLACK
+  const drop = DROP_ZONE[level]
+  const zoneCenter: Point =
+    drop.on === 'body'
+      ? { x: monsterCx - monsterSize / 2 + monsterSize * BODY_CENTER.x, y: monsterTop + monsterSize * BODY_CENTER.y }
+      : mouth
+  const zone = drop.radius * monsterSize * 2
+  const hitRadius = zone / 2 + DROP_SLACK
   const foodSize = Math.min(FOOD_SIZE[level], (h / (count + 1)) * 0.85)
   const slotPos = (slot: number): Point => ({ x: Math.max(foodSize * 0.75, w * 0.14), y: (h * (slot + 1)) / (count + 1) })
   const trashSize = Math.min(130, h * 0.22)
@@ -138,7 +152,7 @@ export function FeedTheMonster({ level, onSuccess, onMiss, paused }: GameProps) 
     const next = { ...d, x: p.x - d.dx, y: p.y - d.dy }
     dragRef.current = next
     setDrag(next)
-    setNearMouth(distance(next, mouth) <= hitRadius * 1.6)
+    setNearMouth(distance(next, zoneCenter) <= hitRadius * (drop.on === 'body' ? 1.15 : 1.6))
   }
 
   const onPointerUp = (food: Food, e: ReactPointerEvent<HTMLDivElement>) => {
@@ -149,7 +163,7 @@ export function FeedTheMonster({ level, onSuccess, onMiss, paused }: GameProps) 
     endDrag()
     if (paused) return
 
-    if (distance(center, mouth) <= hitRadius) {
+    if (distance(center, zoneCenter) <= hitRadius) {
       // Fed! The food flies into the mouth, the monster chomps, a new food appears.
       setFoods((list) => list.map((f) => (f.id === food.id ? { ...f, phase: 'eaten' } : f)))
       setChomping((c) => c + 1)
@@ -178,7 +192,7 @@ export function FeedTheMonster({ level, onSuccess, onMiss, paused }: GameProps) 
       {ready && (
         <>
           <p className="pointer-events-none absolute inset-x-0 top-4 text-center text-2xl font-bold text-(--text) opacity-80">
-            Drag the food to the monster’s mouth!
+            {drop.on === 'body' ? 'Drag the food to the monster!' : 'Drag the food to the monster’s mouth!'}
           </p>
 
           {trash && (
@@ -207,13 +221,13 @@ export function FeedTheMonster({ level, onSuccess, onMiss, paused }: GameProps) 
           <div
             className="s3-ring pointer-events-none absolute rounded-full border-4 border-dashed"
             style={{
-              left: mouth.x,
-              top: mouth.y,
-              width: zone + 16,
-              height: zone + 16,
+              left: zoneCenter.x,
+              top: zoneCenter.y,
+              width: zone,
+              height: zone,
               borderColor: near ? '#fde047' : 'rgba(255, 255, 255, 0.9)',
-              background: near ? 'rgba(253, 224, 71, 0.35)' : 'rgba(255, 255, 255, 0.18)',
-              transition: 'width 0.3s, height 0.3s',
+              background: near ? 'rgba(253, 224, 71, 0.3)' : drop.on === 'body' ? 'transparent' : 'rgba(255, 255, 255, 0.18)',
+              transition: 'width 0.3s, height 0.3s, left 0.3s, top 0.3s',
             }}
             data-testid="mouth-zone"
             data-radius={hitRadius}
