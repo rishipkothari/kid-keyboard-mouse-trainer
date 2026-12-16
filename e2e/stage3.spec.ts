@@ -66,9 +66,15 @@ test.describe('Feed the Monster', () => {
     const errors = watchErrors(page)
     await page.goto('/')
     await openCard(page, 'monster')
+    await expect(page.getByTestId('game-title')).toHaveText('Feed the Bear')
     await feed(page)
     await expect(progress(page)).toHaveAttribute('data-total', '1')
     await expect(page.getByTestId('feedback')).toHaveAttribute('data-kind', 'success')
+    // Sparks burst at the mouth (64% of the way down the animal).
+    const burst = (await page.getByTestId('success-burst').boundingBox())!
+    const animal = (await page.getByTestId('monster').boundingBox())!
+    expect(Math.abs(burst.x - (animal.x + animal.width * 0.5))).toBeLessThan(20)
+    expect(Math.abs(burst.y - (animal.y + animal.height * 0.64))).toBeLessThan(20)
     // A fresh food takes its place.
     await expect(readyFood(page)).toHaveCount(1)
     expect(errors).toEqual([])
@@ -124,7 +130,7 @@ test.describe('Feed the Monster', () => {
     const food = readyFood(page).first()
     const home = await center(food)
     await dragFromTo(page, home, await center(page.getByTestId('trash')))
-    await expect(page.getByTestId('feedback')).toHaveText('Feed the monster, not the trash!')
+    await expect(page.getByTestId('feedback')).toHaveText('Feed the bear, not the trash!')
     await expect(page.getByTestId('feedback')).toHaveAttribute('data-kind', 'encourage')
     await expect(progress(page)).toHaveAttribute('data-total', '20')
     // The food comes back home.

@@ -258,13 +258,14 @@ export function CatchTheBee({ level, onSuccess, paused }: GameProps) {
     return () => cancelAnimationFrame(raf)
   }, [paused, layout, commit, spawn, later])
 
-  const catchBee = (bee: Bee) => {
+  const catchBee = (bee: Bee, el: HTMLElement) => {
     if (paused || bee.phase === 'hide') return
     commit(beesRef.current.filter((b) => b.id !== bee.id))
     const size = BEE_SIZE[level]
     setPoofs((list) => [...list, { id: bee.id, x: bee.x, y: bee.y + bee.wobble, size }])
     later(() => setPoofs((list) => list.filter((p) => p.id !== bee.id)), POOF_MS)
-    onSuccess()
+    const r = el.getBoundingClientRect()
+    onSuccess({ x: r.left + r.width / 2, y: r.top + r.height / 2 })
   }
 
   const size = BEE_SIZE[level]
@@ -320,7 +321,7 @@ export function CatchTheBee({ level, onSuccess, paused }: GameProps) {
                   }}
                   onPointerDown={(e) => {
                     e.preventDefault()
-                    catchBee(b)
+                    catchBee(b, e.currentTarget)
                   }}
                   onPointerEnter={() => {
                     const now = performance.now()

@@ -65,6 +65,11 @@ test.describe('Key Critters', () => {
     await expect(page.getByTestId('progress')).toHaveAttribute('data-total', '1')
     await expect(display).not.toHaveAttribute('data-key', before!)
     await expect(page.getByTestId('caught')).toHaveAttribute('data-count', '1')
+    // Sparks burst on the key.
+    const burst = (await page.getByTestId('success-burst').boundingBox())!
+    const shown = (await display.boundingBox())!
+    expect(Math.abs(burst.x - (shown.x + shown.width / 2))).toBeLessThan(30)
+    expect(Math.abs(burst.y - (shown.y + shown.height / 2))).toBeLessThan(30)
     expect(errors).toEqual([])
   })
 

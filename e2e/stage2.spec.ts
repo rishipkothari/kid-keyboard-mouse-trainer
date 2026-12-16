@@ -47,6 +47,7 @@ for (const id of ['touch', 'firefly'] as const) {
 
     await holdOnFirefly(page, 1)
     await expect(page.getByTestId('firefly')).toHaveAttribute('data-caught', '1')
+    await expect(page.getByTestId('success-burst')).toHaveCount(1) // sparks where it was caught
     for (let n = 2; n <= 10; n++) await holdOnFirefly(page, n)
     await expect(page.getByTestId('level-badge')).toHaveAttribute('data-level', '2')
     await expect(page.getByTestId('progress')).toHaveAttribute('data-progress', '0')
@@ -208,6 +209,11 @@ test('animal: a single click wiggles (a miss), a double-click wakes, 10 wakes re
   await animal.dblclick()
   await expect(animal).toHaveAttribute('data-awake', 'true')
   await expect(page.getByTestId('progress')).toHaveAttribute('data-total', '1')
+  // Sparks burst on the woken animal.
+  const burst = (await page.getByTestId('success-burst').boundingBox())!
+  const woke = (await animal.boundingBox())!
+  expect(Math.abs(burst.x - (woke.x + woke.width / 2))).toBeLessThan(30)
+  expect(Math.abs(burst.y - (woke.y + woke.height / 2))).toBeLessThan(30)
   await page.waitForTimeout(500)
   await expect(animal).toHaveAttribute('data-wiggles', '0')
 

@@ -44,6 +44,7 @@ export function ScrollClimb({ level, onSuccess, paused }: GameProps) {
   const audio = useAudio()
   const theme = useTheme()
   const rootRef = useRef<HTMLDivElement>(null)
+  const climberRef = useRef<HTMLDivElement>(null)
   const { w, h } = useElementSize(rootRef)
 
   const [view, setView] = useState<View>(() => ({ pos: 0, target: 0, rungs: RUNGS[level], phase: 'up', hint: true }))
@@ -139,7 +140,8 @@ export function ScrollClimb({ level, onSuccess, paused }: GameProps) {
           s.phaseUntil = now + CHEER_MS
           s.queue = 0
           s.wheelTotal = 0
-          props.current.onSuccess()
+          const r = climberRef.current?.getBoundingClientRect()
+          props.current.onSuccess(r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : undefined)
         }
       } else if (now >= s.phaseUntil) {
         if (s.phase === 'grab') {
@@ -230,6 +232,7 @@ export function ScrollClimb({ level, onSuccess, paused }: GameProps) {
               height: climberSize,
               zIndex: 2,
             }}
+            ref={climberRef}
             data-testid="climber"
           >
             <div style={{ transform: `rotate(${tilt}deg)`, transformOrigin: '50% 90%' }}>

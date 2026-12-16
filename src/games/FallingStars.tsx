@@ -176,7 +176,8 @@ export function FallingStars({ level, onSuccess, onMiss, paused }: GameProps) {
         addEffect({ kind: 'star', word: done.word, x: done.x, top: topFor(done.y, heightRef.current) })
         sinceSpawn.current = 0
         setCaught((c) => c + 1)
-        onSuccess()
+        const r = areaRef.current?.getBoundingClientRect()
+        onSuccess(r ? { x: r.left + (done.x / 100) * r.width, y: r.top + topFor(done.y, heightRef.current) + WORD_H / 2 } : undefined)
       }
       setFrame((f) => (f + 1) % 1_000_000)
     },

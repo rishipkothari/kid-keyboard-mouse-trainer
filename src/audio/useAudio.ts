@@ -123,6 +123,25 @@ export const sounds = {
     ;[C5, E5, G5, C6].forEach((f) => note(f, 0.65, 1.1, { type: 'triangle', gain: 0.12 }))
     shimmer(0.7, 12)
   },
+  /** A happy low "nom nom" from the bear. */
+  bearMunch(): void {
+    note(220, 0, 0.12, { type: 'triangle', gain: 0.16, slideTo: 170 })
+    note(240, 0.15, 0.14, { type: 'triangle', gain: 0.16, slideTo: 180 })
+    note(330, 0.32, 0.18, { type: 'triangle', gain: 0.1, slideTo: 440 })
+  },
+  /** A wobbly "bloop-bleep" from the alien. */
+  alienMunch(): void {
+    note(500, 0, 0.12, { gain: 0.12, slideTo: 1100 })
+    note(900, 0.13, 0.12, { gain: 0.12, slideTo: 500 })
+    note(700, 0.27, 0.2, { gain: 0.1, slideTo: 1500 })
+  },
+  /** A soft happy "oink oink" from the pig. */
+  pigOink(): void {
+    note(330, 0, 0.13, { type: 'square', gain: 0.05, slideTo: 440 })
+    note(440, 0.13, 0.08, { type: 'square', gain: 0.04, slideTo: 300 })
+    note(350, 0.3, 0.13, { type: 'square', gain: 0.05, slideTo: 470 })
+    note(470, 0.43, 0.08, { type: 'square', gain: 0.04, slideTo: 320 })
+  },
 } as const
 
 export type Sounds = typeof sounds

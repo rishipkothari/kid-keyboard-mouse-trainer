@@ -9,12 +9,16 @@
   opacity: 1;
 }
 .s2-lit .s2-flier {
-  animation: s2-lit-pop 0.5s ease-out;
+  animation: s2-lit-pop 0.55s ease-out;
 }
+/* Caught! A big pop with a happy twirl-wiggle. */
 @keyframes s2-lit-pop {
-  0% { transform: scale(1); }
-  40% { transform: scale(1.35); }
-  100% { transform: scale(1); }
+  0% { transform: scale(1) rotate(0); }
+  22% { transform: scale(1.5) rotate(-14deg); }
+  45% { transform: scale(0.88) rotate(10deg); }
+  68% { transform: scale(1.15) rotate(-5deg); }
+  85% { transform: scale(0.97) rotate(2deg); }
+  100% { transform: scale(1) rotate(0); }
 }
 
 /* Faint twinkles in the background. */
@@ -60,16 +64,18 @@
   50% { transform: scale(1.03, 0.97); }
 }
 .s2-hop {
-  animation: s2-hop 0.9s ease-out;
+  animation: s2-hop 0.7s ease-out;
   transform-origin: 50% 100%;
 }
+/* Awake! Squash, spring up with a little spin-wiggle, land with a squish. */
 @keyframes s2-hop {
-  0% { transform: translateY(0) scale(1, 1); }
-  15% { transform: translateY(0) scale(1.1, 0.88); }
-  40% { transform: translateY(-22%) scale(0.95, 1.08); }
-  65% { transform: translateY(0) scale(1.06, 0.94); }
-  80% { transform: translateY(-6%) scale(1, 1); }
-  100% { transform: translateY(0) scale(1, 1); }
+  0% { transform: translateY(0) scale(1, 1) rotate(0); }
+  12% { transform: translateY(0) scale(1.2, 0.78) rotate(0); }
+  38% { transform: translateY(-28%) scale(0.88, 1.16) rotate(-8deg); }
+  52% { transform: translateY(-24%) scale(0.95, 1.08) rotate(8deg); }
+  70% { transform: translateY(0) scale(1.14, 0.86) rotate(0); }
+  85% { transform: translateY(-4%) scale(0.98, 1.03) rotate(0); }
+  100% { transform: translateY(0) scale(1, 1) rotate(0); }
 }
 .s2-sparkle {
   animation: s2-sparkle 0.9s ease-out forwards;

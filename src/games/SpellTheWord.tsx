@@ -30,6 +30,7 @@ export function SpellTheWord({ level, onSuccess, onMiss, paused }: GameProps) {
   const [state, setState] = useState<WordState>(() => ({ word: bag.next(level, null), index: 0, typed: 0, done: false }))
   const [misses, setMisses] = useState(0)
   const blankRef = useRef<HTMLDivElement>(null)
+  const blanksRef = useRef<HTMLDivElement>(null)
   const levelRef = useRef<Level>(level)
   useEffect(() => {
     levelRef.current = level
@@ -53,7 +54,8 @@ export function SpellTheWord({ level, onSuccess, onMiss, paused }: GameProps) {
       const finished = typed + 1 === word.length
       setState({ word, index, typed: typed + 1, done: finished })
       if (finished) {
-        onSuccess()
+        const r = blanksRef.current?.getBoundingClientRect()
+        onSuccess(r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : undefined)
         later(() => {
           setState({ word: bag.next(levelRef.current, word), index: index + 1, typed: 0, done: false })
         }, NEXT_WORD_MS)
@@ -129,7 +131,7 @@ export function SpellTheWord({ level, onSuccess, onMiss, paused }: GameProps) {
       </div>
 
       {/* the blanks */}
-      <div className="flex gap-[min(2vw,1.2rem)]" data-testid="blanks">
+      <div ref={blanksRef} className="flex gap-[min(2vw,1.2rem)]" data-testid="blanks">
         {letters.map((ch, i) => {
           const filled = i < typed
           const current = i === typed && !done

@@ -62,7 +62,16 @@ export const GAMES: GameDef[] = [
     counter: 'animal',
     component: WakeTheAnimal,
   },
-  { id: 'monster', title: 'Feed the Monster', skill: 'Drag and drop', device: 'mouse', goal: 10, counter: 'food', component: FeedTheMonster },
+  {
+    id: 'monster',
+    title: 'Feed the Bear',
+    themeTitles: { space: 'Feed the Alien', farm: 'Feed the Pig' },
+    skill: 'Drag and drop',
+    device: 'mouse',
+    goal: 10,
+    counter: 'food',
+    component: FeedTheMonster,
+  },
   // Scrolling on its own first (wheel only, no clicking), before Catch the Bee mixes it with aiming.
   {
     id: 'climb',

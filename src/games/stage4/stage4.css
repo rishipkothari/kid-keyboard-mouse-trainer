@@ -14,11 +14,12 @@
 
 /* A new key or letter tile drops in with a little bounce. */
 @keyframes s4-pop-in {
-  0% { transform: scale(0.6); opacity: 0; }
-  60% { transform: scale(1.08); opacity: 1; }
-  100% { transform: scale(1); opacity: 1; }
+  0% { transform: scale(0.4) rotate(-6deg); opacity: 0; }
+  50% { transform: scale(1.14) rotate(3deg); opacity: 1; }
+  78% { transform: scale(0.96) rotate(-1deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
 }
-.s4-pop-in { animation: s4-pop-in 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.s4-pop-in { animation: s4-pop-in 0.45s ease-out both; }
 
 /* A blank fills with its letter: a squashy pop. */
 @keyframes s4-fill {

@@ -1,11 +1,13 @@
-// === GAME 4: FEED THE MONSTER (click + drag) ===
-// Grab a food on the left, drag it to the monster's mouth on the right, let go to feed.
+// === GAME 4: FEED THE MONSTER (click + drag): Feed the Bear / Alien / Pig ===
+// Grab a food on the left, drag it to the animal's mouth on the right, let go to feed.
 // Dropped anywhere else, the food glides home (no penalty). Level 3 adds a trash can:
 // food dropped there is a miss and glides home too.
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { useAudio } from '../audio/useAudio'
 import { FOOD_KINDS, FoodSprite, TrashSprite } from '../themes/sprites/stage3/food'
-import { MONSTER_MOUTH, MonsterSprite, type MonsterMood } from '../themes/sprites/stage3/monster'
+import { MONSTER_MOUTH, MONSTER_NAME, MonsterForeground, MonsterSprite, type MonsterMood } from '../themes/sprites/stage3/monster'
+import { useTheme } from '../themes/ThemeContext'
+import type { ThemeName } from '../themes/themes'
 import { useElementSize, useTimeouts } from './stage3/useElementSize'
 import type { GameProps } from './types'
 import './stage3/stage3.css'
@@ -54,6 +56,9 @@ interface Point {
 
 let nextId = 1
 
+/** Each animal's own happy munch, on top of the shell's success chime. */
+const MUNCH: Record<ThemeName, 'bearMunch' | 'alienMunch' | 'pigOink'> = { forest: 'bearMunch', space: 'alienMunch', farm: 'pigOink' }
+
 function newFood(slot: number, avoid?: number): Food {
   let kind = Math.floor(Math.random() * FOOD_KINDS)
   if (kind === avoid) kind = (kind + 1) % FOOD_KINDS
@@ -66,6 +71,9 @@ function distance(a: Point, b: Point): number {
 
 export function FeedTheMonster({ level, onSuccess, onMiss, paused }: GameProps) {
   const audio = useAudio()
+  const theme = useTheme()
+  const name = MONSTER_NAME[theme.name]
+  const mouthRef = useRef<HTMLDivElement>(null)
   const later = useTimeouts()
   const areaRef = useRef<HTMLDivElement>(null)
   const { w, h } = useElementSize(areaRef)
@@ -74,6 +82,8 @@ export function FeedTheMonster({ level, onSuccess, onMiss, paused }: GameProps) 
   const [drag, setDrag] = useState<Drag | null>(null)
   const dragRef = useRef<Drag | null>(null)
   const [chomping, setChomping] = useState(0)
+  /** Feeds so far: restarts the happy hop on every feed, even mid-hop */
+  const [fed, setFed] = useState(0)
   const nearRef = useRef(false)
   const [near, setNear] = useState(false)
 
@@ -167,11 +177,14 @@ export function FeedTheMonster({ level, onSuccess, onMiss, paused }: GameProps) 
       // Fed! The food flies into the mouth, the monster chomps, a new food appears.
       setFoods((list) => list.map((f) => (f.id === food.id ? { ...f, phase: 'eaten' } : f)))
       setChomping((c) => c + 1)
-      onSuccess()
+      setFed((n) => n + 1)
+      audio[MUNCH[theme.name]]()
+      const r = mouthRef.current?.getBoundingClientRect()
+      onSuccess(r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : undefined)
       later(() => setFoods((list) => list.map((f) => (f.id === food.id ? newFood(f.slot, f.kind) : f))), EAT_MS)
       later(() => setChomping((c) => Math.max(0, c - 1)), CHOMP_MS)
     } else if (overTrash(center)) {
-      onMiss('Feed the monster, not the trash!')
+      onMiss(`Feed the ${name}, not the trash!`)
     }
     // Otherwise it simply glides home: no drag means it renders at its slot, with a transition.
   }
@@ -192,7 +205,7 @@ export function FeedTheMonster({ level, onSuccess, onMiss, paused }: GameProps) 
       {ready && (
         <>
           <p className="pointer-events-none absolute inset-x-0 top-4 text-center text-2xl font-bold text-(--text) opacity-80">
-            {drop.on === 'body' ? 'Drag the food to the monster!' : 'Drag the food to the monster’s mouth!'}
+            {drop.on === 'body' ? `Drag the food to the ${name}!` : `Drag the food to the ${name}’s mouth!`}
           </p>
 
           {trash && (
@@ -212,10 +225,16 @@ export function FeedTheMonster({ level, onSuccess, onMiss, paused }: GameProps) 
             data-testid="monster"
             data-mood={mood}
           >
-            <div key={chomping > 0 ? 'chomp' : 'breathe'} className={chomping > 0 ? 's3-chomp' : 's3-breathe'}>
-              <MonsterSprite size={monsterSize} mood={mood} />
+            <div key={chomping > 0 ? `chomp-${fed}` : 'breathe'} className={chomping > 0 ? 's3-chomp' : 's3-breathe'}>
+              <MonsterSprite size={monsterSize} mood={mood} foreground={false} />
+            </div>
+            <div className="absolute inset-0">
+              <MonsterForeground size={monsterSize} />
             </div>
           </div>
+
+          {/* where the mouth is, for the success burst */}
+          <div ref={mouthRef} className="pointer-events-none absolute h-0 w-0" style={{ left: mouth.x, top: mouth.y }} />
 
           {/* the mouth target: a pulsing ring shows exactly where to drop */}
           <div

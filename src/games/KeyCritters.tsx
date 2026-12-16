@@ -64,7 +64,7 @@ export function KeyCritters({ level, onSuccess, onMiss, paused }: GameProps) {
       later(() => setBursts((b) => b.filter((x) => x.id !== id)), BURST_MS)
       setCaught((c) => c + 1)
       setTarget({ key: chooseKey(level, key, lettersSinceSpecial.current), id })
-      onSuccess()
+      onSuccess(box ? { x: box.left + box.width / 2, y: box.top + box.height / 2 } : undefined)
     },
     [later, level, onMiss, onSuccess, target],
   )

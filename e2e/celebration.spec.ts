@@ -134,6 +134,7 @@ test('titles and counters follow the theme: firefly in the forest, comet in spac
   await page.getByTestId('theme-space').click()
   await expect(page.getByTestId('card-touch')).toContainText('Touch the Comet')
   await expect(page.getByTestId('card-animal')).toContainText('Wake the Alien')
+  await expect(page.getByTestId('card-monster')).toContainText('Feed the Alien')
   await openCard(page, 'touch')
   await expect(page.getByTestId('game-title')).toHaveText('Touch the Comet')
   await expect(page.getByTestId('counter-slot')).toHaveCount(10)
