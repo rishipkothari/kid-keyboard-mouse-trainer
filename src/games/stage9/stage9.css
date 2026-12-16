@@ -1,0 +1,66 @@
+/* === STAGE 9: number game animations === */
+
+/* A pressed key on the number row lights up and fades back. */
+@keyframes s9-press-right {
+  0% { background: var(--accent); color: var(--accent-text); transform: translateY(4px) scale(1.08); }
+  60% { background: var(--accent); color: var(--accent-text); transform: translateY(0) scale(1.04); }
+  100% { transform: none; }
+}
+.s9-press-right { animation: s9-press-right 0.6s ease-out both; }
+@keyframes s9-press-wrong {
+  0% { background: #94a3b8; color: #0f172a; transform: translateY(4px); }
+  100% { transform: none; }
+}
+.s9-press-wrong { animation: s9-press-wrong 0.5s ease-out both; }
+
+/* One object hops as it is counted. */
+@keyframes s9-hop {
+  0% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-28%) scale(1.15) rotate(-6deg); }
+  65% { transform: translateY(4%) scale(0.95, 1.05); }
+  100% { transform: translateY(0) scale(1.06); }
+}
+.s9-hop { animation: s9-hop 0.42s ease-out both; }
+
+/* The number bubble that pops above a counted object. */
+@keyframes s9-badge {
+  0% { transform: translate(-50%, 0) scale(0.2); opacity: 0; }
+  60% { transform: translate(-50%, -10%) scale(1.2); opacity: 1; }
+  100% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+}
+.s9-badge { animation: s9-badge 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+
+/* Wrong number: everything wiggles a little "no, not quite". */
+@keyframes s9-wiggle {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-9deg); }
+  40% { transform: rotate(8deg); }
+  60% { transform: rotate(-6deg); }
+  80% { transform: rotate(4deg); }
+}
+.s9-wiggle { animation: s9-wiggle 0.5s ease-in-out both; }
+
+/* The faint outline of the answer fades in behind the objects. */
+@keyframes s9-ghost {
+  0% { opacity: 0; transform: scale(0.8); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.s9-ghost { animation: s9-ghost 0.5s ease-out both; }
+
+/* The door swings open on its hinge. */
+.s9-door { transform-origin: left center; transition: transform 0.7s cubic-bezier(0.34, 1.3, 0.64, 1); }
+.s9-door[data-open='true'] { transform: perspective(700px) rotateY(-112deg); }
+
+/* The friend inside pops up and waves hello. */
+@keyframes s9-peek {
+  0% { transform: translateY(40%) scale(0.5); opacity: 0; }
+  50% { transform: translateY(-8%) scale(1.08); opacity: 1; }
+  70% { transform: translateY(0) scale(1) rotate(-6deg); }
+  85% { transform: rotate(6deg); }
+  100% { transform: rotate(0); opacity: 1; }
+}
+.s9-peek { animation: s9-peek 0.9s ease-out 0.25s both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .s9-door { transition: none; }
+}

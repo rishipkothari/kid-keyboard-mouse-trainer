@@ -16,6 +16,12 @@ import type { SpriteName, ThemeName } from '../themes/themes'
 import type { GameProps } from './types'
 
 export type GameId = 'touch' | 'firefly' | 'click' | 'clickmove' | 'animal' | 'monster' | 'climb' | 'bee' | 'keys' | 'drops' | 'peekaboo' | 'spell' | 'stars'
+import { CountAndPress } from './CountAndPress'
+import { NumberCode } from './NumberCode'
+import type { SpriteName, ThemeName } from '../themes/themes'
+import type { GameProps } from './types'
+
+export type GameId = 'touch' | 'firefly' | 'balloon' | 'animal' | 'monster' | 'climb' | 'bee' | 'keys' | 'spell' | 'stars' | 'count' | 'code'
 
 export interface GameDef {
   id: GameId
@@ -138,6 +144,28 @@ export const GAMES: GameDef[] = [
   // Words take longer than single catches, so a level is 5 words.
   { id: 'spell', title: 'Spell the Word', skill: 'Type a word', device: 'keyboard', goal: 5, counter: 'star', component: SpellTheWord },
   { id: 'stars', title: 'Falling Stars', skill: 'Type fast', device: 'keyboard', goal: 10, counter: 'star', component: FallingStars },
+  // Number keys: count a group and press its number, then type a short code to open a door.
+  {
+    id: 'count',
+    title: 'Count the Acorns',
+    themeTitles: { space: 'Count the Stars', farm: 'Count the Eggs' },
+    skill: 'Number keys',
+    device: 'keyboard',
+    goal: 10,
+    counter: 'countable',
+    component: CountAndPress,
+  },
+  // Codes take longer than single presses, so a level is 5 codes.
+  {
+    id: 'code',
+    title: 'Treehouse Code',
+    themeTitles: { space: 'Rocket Code', farm: 'Barn Code' },
+    skill: 'Type a number',
+    device: 'keyboard',
+    goal: 5,
+    counter: 'codeDoor',
+    component: NumberCode,
+  },
 ]
 
 /** The game's title in a theme, e.g. "Touch the Comet" in space. */

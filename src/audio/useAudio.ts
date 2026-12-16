@@ -163,6 +163,18 @@ export const sounds = {
     const f = 520 * Math.pow(2, Math.min(step, 16) / 16)
     note(f, 0, 0.09, { type: 'triangle', gain: 0.12, slideTo: f * 1.15 })
   },
+  /** A sung-sounding counting note: one per object counted, stepping up a major scale. */
+  count(step: number): void {
+    const scale = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16]
+    const f = 392 * Math.pow(2, scale[Math.min(Math.max(step, 0), scale.length - 1)] / 12)
+    note(f, 0, 0.22, { type: 'triangle', gain: 0.2, slideTo: f * 1.04 })
+    note(f * 2, 0, 0.12, { gain: 0.04 })
+  },
+  /** A short wooden click: a digit dropping into its tile. */
+  click(): void {
+    note(1400, 0, 0.05, { type: 'square', gain: 0.05, slideTo: 900 })
+    note(700, 0.01, 0.06, { type: 'triangle', gain: 0.1 })
+  },
   /** A small downward slide: slipping down one rung. */
   slip(): void {
     note(480, 0, 0.16, { slideTo: 330, gain: 0.07 })
