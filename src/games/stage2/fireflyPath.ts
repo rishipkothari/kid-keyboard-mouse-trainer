@@ -1,8 +1,7 @@
 // === Follow the Firefly: flight paths ===
-// The firefly flies along a chain of cubic bezier segments.
-// Level 1: long, gentle arcs. Level 2: livelier smooth curves. Level 3: short straight hops that zigzag.
+// The firefly flies along a chain of cubic bezier segments: long, gentle arcs at a steady speed.
+// After a catch it dashes away from the cursor (and, in the static game, then sits still).
 // Plain functions, no React, so the motion is easy to reason about and reuse.
-import type { Level } from '../../shared/useDifficulty'
 import { clamp, randomBetween } from './hooks'
 
 export interface Pt {
@@ -34,12 +33,7 @@ export interface Flight {
   segment: Segment
   /** Unit direction the firefly is heading at the end of the segment */
   heading: Pt
-  /** Zigzag side for level 3: +1 or -1, flipped each hop */
-  zig: number
 }
-
-/** Pixels per second for each level. */
-export const SPEED: Record<Level, number> = { 1: 55, 2: 110, 3: 190 }
 
 const add = (a: Pt, b: Pt): Pt => ({ x: a.x + b.x, y: a.y + b.y })
 const sub = (a: Pt, b: Pt): Pt => ({ x: a.x - b.x, y: a.y - b.y })
@@ -111,36 +105,17 @@ function makeSegment(p0: Pt, p1: Pt, p2: Pt, p3: Pt, speed: number, b: Bounds): 
   return { p0, p1: c1, p2: c2, p3, duration: Math.max(0.4, approxLength(p0, c1, c2, p3) / speed), elapsed: 0, ease: false }
 }
 
-/** The next stretch of flight from `from`, shaped by the level. */
-export function nextFlight(level: Level, from: Pt, prev: Pick<Flight, 'heading' | 'zig'>, b: Bounds): Flight {
-  const speed = SPEED[level]
+/** The next stretch of gentle flight from `from`, at `speed` px per second. */
+export function nextFlight(speed: number, from: Pt, prev: Pick<Flight, 'heading'>, b: Bounds): Flight {
   const span = Math.min(b.maxX - b.minX, b.maxY - b.minY)
-
-  if (level === 3) {
-    // Zigzag: short straight hops, alternating left and right of the overall drift.
-    const zig = -prev.zig
-    let drift = prev.heading
-    let target: Pt | null = null
-    for (let i = 0; i < 12 && !target; i++) {
-      const hop = rotate(drift, zig * randomBetween(0.8, 1.1))
-      const p = add(from, scale(hop, randomBetween(0.18, 0.28) * span + 50))
-      if (inside(p, b)) target = p
-      else drift = rotate(unit(sub(center(b), from)), randomBetween(-0.6, 0.6))
-    }
-    const p3 = target ?? clampToBounds(add(from, scale(unit(sub(center(b), from)), 120)), b)
-    const segment = makeSegment(from, lerp(from, p3, 1 / 3), lerp(from, p3, 2 / 3), p3, speed, b)
-    return { segment, heading: drift, zig }
-  }
-
-  // Smooth flight: the curve leaves in the direction the firefly was already heading.
-  const [minD, maxD, spread, bend] = level === 1 ? [0.35, 0.6, 0.9, 0.35] : [0.45, 0.8, 1.4, 0.6]
-  const p3 = pickAhead(from, prev.heading, minD * span + 60, maxD * span + 60, spread, b)
+  // The curve leaves in the direction the firefly was already heading.
+  const p3 = pickAhead(from, prev.heading, 0.35 * span + 60, 0.6 * span + 60, 0.9, b)
   const d = distance(from, p3)
   const p1 = add(from, scale(prev.heading, d / 3))
-  const arrive = rotate(unit(sub(p3, from)), randomBetween(-bend, bend))
+  const arrive = rotate(unit(sub(p3, from)), randomBetween(-0.35, 0.35))
   const p2 = sub(p3, scale(arrive, d / 3))
   const segment = makeSegment(from, p1, p2, p3, speed, b)
-  return { segment, heading: unit(sub(segment.p3, segment.p2)), zig: prev.zig }
+  return { segment, heading: unit(sub(segment.p3, segment.p2)) }
 }
 
 /** A quick dash away from the cursor after a catch. */
@@ -168,5 +143,5 @@ export function dashAway(from: Pt, cursor: Pt | null, b: Bounds, seconds: number
     elapsed: 0,
     ease: true,
   }
-  return { segment, heading: dir, zig: 1 }
+  return { segment, heading: dir }
 }

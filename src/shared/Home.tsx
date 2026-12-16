@@ -1,5 +1,5 @@
 // === HOME SCREEN ===
-// Title, theme picker and the grid of 8 game cards.
+// Title, theme picker and the grid of 9 game cards.
 import type { CSSProperties } from 'react'
 import { useAudio } from '../audio/useAudio'
 import { GAMES, type GameId } from '../games/registry'
@@ -108,7 +108,7 @@ export function Home({ choice, themeForGame, onChooseTheme, onPlay }: Props) {
         </div>
       </header>
 
-      <ul className="grid grid-cols-2 gap-5 md:grid-cols-4" data-testid="game-grid">
+      <ul className="grid grid-cols-2 gap-5 md:grid-cols-3" data-testid="game-grid">
         {GAMES.map((game, i) => {
           const themeName = themeForGame(game.id)
           return (

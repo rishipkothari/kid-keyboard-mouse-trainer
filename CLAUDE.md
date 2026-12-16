@@ -1,6 +1,6 @@
 # Kids Computer Skills Suite
 
-A static web app of 8 mini-games that teach mouse and keyboard basics to children as young as 3. Spec: `docs/PRD.md` (build stages in section 9). Stack, decisions and setup checklist: `docs/stack.md`.
+A static web app of 9 mini-games that teach mouse and keyboard basics to children as young as 3. Spec: `docs/PRD.md` (build stages in section 9). Stack, decisions and setup checklist: `docs/stack.md`.
 
 ## Commands
 

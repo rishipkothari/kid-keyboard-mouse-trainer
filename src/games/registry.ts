@@ -1,7 +1,7 @@
 // === GAME REGISTRY ===
-// The 8 games in teaching order. Each game lives in its own file.
+// The 9 games in teaching order. Each game lives in its own file.
 import type { ComponentType } from 'react'
-import { FollowTheFirefly } from './FollowTheFirefly'
+import { FollowTheFirefly, TouchTheFirefly } from './FollowTheFirefly'
 import { PopTheBalloon } from './PopTheBalloon'
 import { WakeTheAnimal } from './WakeTheAnimal'
 import { FeedTheMonster } from './FeedTheMonster'
@@ -11,7 +11,7 @@ import { SpellTheWord } from './SpellTheWord'
 import { FallingStars } from './FallingStars'
 import type { GameProps } from './types'
 
-export type GameId = 'firefly' | 'balloon' | 'animal' | 'monster' | 'bee' | 'keys' | 'spell' | 'stars'
+export type GameId = 'touch' | 'firefly' | 'balloon' | 'animal' | 'monster' | 'bee' | 'keys' | 'spell' | 'stars'
 
 export interface GameDef {
   id: GameId
@@ -25,7 +25,8 @@ export interface GameDef {
 }
 
 export const GAMES: GameDef[] = [
-  { id: 'firefly', title: 'Follow the Firefly', skill: 'Move the mouse', device: 'mouse', goal: 10, component: FollowTheFirefly },
+  { id: 'touch', title: 'Touch the Firefly', skill: 'Point the mouse', device: 'mouse', goal: 10, component: TouchTheFirefly },
+  { id: 'firefly', title: 'Follow the Firefly', skill: 'Follow with the mouse', device: 'mouse', goal: 10, component: FollowTheFirefly },
   { id: 'balloon', title: 'Pop the Balloon', skill: 'Click', device: 'mouse', goal: 10, component: PopTheBalloon },
   { id: 'animal', title: 'Wake the Animal', skill: 'Double-click', device: 'mouse', goal: 8, component: WakeTheAnimal },
   { id: 'monster', title: 'Feed the Monster', skill: 'Drag and drop', device: 'mouse', goal: 8, component: FeedTheMonster },

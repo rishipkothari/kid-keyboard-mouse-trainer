@@ -6,6 +6,15 @@ const stroke = { stroke: 'currentColor', strokeWidth: 3, fill: 'none', strokeLin
 
 function Icon({ id }: { id: GameId }) {
   switch (id) {
+    case 'touch':
+      return (
+        <>
+          <circle cx="40" cy="40" r="28" {...stroke} strokeOpacity="0.35" strokeDasharray="4 6" />
+          <path d="M40 12 A28 28 0 0 1 66 50" stroke="var(--accent)" strokeWidth="5" fill="none" strokeLinecap="round" />
+          <ellipse cx="40" cy="36" rx="7" ry="10" fill="currentColor" />
+          <circle cx="40" cy="46" r="6" fill="#fde047" />
+        </>
+      )
     case 'firefly':
       return (
         <>

@@ -1,8 +1,12 @@
-// === GAME 1: FOLLOW THE FIREFLY ===
-// Mouse Tier 1, cursor awareness: move the cursor onto the glowing friend. No clicking.
-// The friend floats along bezier paths; touching it lights it up, scores, and it dashes somewhere new.
+// === GAMES 1 AND 2: TOUCH THE FIREFLY (still) and FOLLOW THE FIREFLY (moving) ===
+// Mouse Tier 1, cursor awareness: rest the cursor on the glowing friend. No clicking.
+// A catch needs the cursor inside the friend's circle for a short hold, so zooming past doesn't count.
+// A ring around the friend fills while the cursor stays on it and drains when it leaves.
+// Touch the Firefly: the friend sits still. Follow the Firefly: it floats along gentle bezier arcs.
+// In both, levels shrink the circle and lengthen the hold. After a catch it dashes somewhere new.
 import { useMemo, useRef, useState, type PointerEvent } from 'react'
 import { useAudio } from '../audio/useAudio'
+import type { Level } from '../shared/useDifficulty'
 import { useTheme } from '../themes/ThemeContext'
 import type { ThemeName } from '../themes/themes'
 import { Sprite } from '../themes/sprites/Sprite'
@@ -11,22 +15,41 @@ import { useElementSize, useFrameLoop, useLatest, useTimeouts } from './stage2/h
 import './stage2/stage2.css'
 import type { GameProps } from './types'
 
-/** How close the cursor must get (distance from the friend's center, px). */
-const HITBOX = { 1: 80, 2: 60, 3: 45 } as const
-/** Drawn size of the friend (px). */
-const SPRITE_SIZE = { 1: 130, 2: 110, 3: 90 } as const
+interface LevelParams {
+  /** How close the cursor must be to count as on the friend (distance from its center, px). */
+  radius: number
+  /** How long the cursor must stay on it to catch it (s). */
+  hold: number
+  /** Drawn size of the friend (px). */
+  sprite: number
+}
+
+const STILL: Record<Level, LevelParams> = {
+  1: { radius: 90, hold: 0.5, sprite: 130 },
+  2: { radius: 65, hold: 0.9, sprite: 105 },
+  3: { radius: 45, hold: 1.3, sprite: 80 },
+}
+const MOVING: Record<Level, LevelParams> = {
+  1: { radius: 95, hold: 0.6, sprite: 130 },
+  2: { radius: 75, hold: 1.0, sprite: 110 },
+  3: { radius: 60, hold: 1.5, sprite: 90 },
+}
+/** Floating speed in the moving game, px per second (the same at every level). */
+const FLY_SPEED = 60
+/** The ring drains this many times faster than it fills when the cursor leaves. */
+const DRAIN_RATE = 2
 /** After a catch: how long it glows, and how long before it can be caught again (s). */
 const LIT_MS = 600
 const DASH_SECONDS = 0.7
 const COOLDOWN_SECONDS = 1
-/** Play the soft "getting close" tone within this many px beyond the hitbox, at most this often. */
+/** Play the soft "getting close" tone within this many px beyond the circle, at most this often. */
 const NEAR_EXTRA = 90
 const HOVER_GAP_SECONDS = 0.9
 
 const FRIEND: Record<ThemeName, string> = { forest: 'firefly', space: 'comet', farm: 'butterfly' }
 
 function boundsFor(width: number, height: number, sprite: number): Bounds {
-  const pad = sprite / 2 + 12
+  const pad = sprite / 2 + 24
   return {
     minX: pad,
     maxX: Math.max(pad, width - pad),
@@ -36,41 +59,81 @@ function boundsFor(width: number, height: number, sprite: number): Bounds {
   }
 }
 
-export function FollowTheFirefly({ level, onSuccess, paused }: GameProps) {
+function FireflyGame({ level, onSuccess, paused, moving }: GameProps & { moving: boolean }) {
   const audio = useAudio()
   const theme = useTheme()
   const [boxRef, size] = useElementSize<HTMLDivElement>()
   const flierRef = useRef<HTMLDivElement>(null)
+  const ringRef = useRef<SVGCircleElement>(null)
   const { later } = useTimeouts()
   const [lit, setLit] = useState(false)
   const [caught, setCaught] = useState(0)
 
-  const latest = useLatest({ level, onSuccess, size })
+  const params = moving ? MOVING : STILL
+  const latest = useLatest({ level, onSuccess, size, params })
+  /** The current flight; null while the friend sits still. */
   const flight = useRef<Flight | null>(null)
-  const pos = useRef<Pt>({ x: 0, y: 0 })
+  const heading = useRef<Pt>({ x: 1, y: 0 })
+  const pos = useRef<Pt | null>(null)
   const cursor = useRef<Pt | null>(null)
   const clock = useRef(0)
   const catchableAt = useRef(0)
   const lastHover = useRef(-10)
+  /** Seconds the cursor has held on the friend (drains when it leaves). */
+  const held = useRef(0)
+  const wasOn = useRef(false)
 
-  const spriteSize = SPRITE_SIZE[level]
+  const { radius, sprite: spriteSize } = params[level]
+  const ringBox = radius * 2 + 16
+  const ringR = radius + 2
+  const circumference = 2 * Math.PI * ringR
 
   useFrameLoop((dt) => {
-    const { level, onSuccess, size } = latest.current
+    const { level, onSuccess, size, params } = latest.current
     if (size.width === 0 || size.height === 0) return
+    const { radius, hold, sprite } = params[level]
     clock.current += dt
-    const bounds = boundsFor(size.width, size.height, SPRITE_SIZE[level])
+    const bounds = boundsFor(size.width, size.height, sprite)
 
-    // Fly.
-    if (!flight.current) {
-      const start = randomPoint(bounds)
-      flight.current = nextFlight(level, start, { heading: { x: 1, y: 0 }, zig: 1 }, bounds)
+    // Fly, or sit still.
+    if (!pos.current) pos.current = randomPoint(bounds)
+    if (!flight.current && moving) flight.current = nextFlight(FLY_SPEED, pos.current, { heading: heading.current }, bounds)
+    if (flight.current) {
+      const seg = flight.current.segment
+      seg.elapsed += dt
+      pos.current = positionOn(seg)
+      if (seg.elapsed >= seg.duration) {
+        heading.current = flight.current.heading
+        flight.current = moving ? nextFlight(FLY_SPEED, seg.p3, flight.current, bounds) : null
+      }
     }
-    const seg = flight.current.segment
-    seg.elapsed += dt
-    pos.current = positionOn(seg)
-    if (seg.elapsed >= seg.duration) {
-      flight.current = nextFlight(level, seg.p3, flight.current, bounds)
+
+    // Hold check, whether the cursor moved onto the friend or the friend flew under the cursor.
+    const c = cursor.current
+    const catchable = clock.current >= catchableAt.current
+    const d = c ? distance(c, pos.current) : Infinity
+    const on = catchable && d <= radius
+    if (on) {
+      if (!wasOn.current) audio.hover()
+      held.current += dt
+    } else {
+      held.current = Math.max(0, held.current - dt * DRAIN_RATE)
+      if (catchable && d <= radius + NEAR_EXTRA && clock.current - lastHover.current > HOVER_GAP_SECONDS) {
+        lastHover.current = clock.current
+        audio.hover()
+      }
+    }
+    wasOn.current = on
+
+    if (on && held.current >= hold) {
+      held.current = 0
+      wasOn.current = false
+      catchableAt.current = clock.current + COOLDOWN_SECONDS
+      flight.current = dashAway(pos.current, c, bounds, DASH_SECONDS)
+      setLit(true)
+      setCaught((n) => n + 1)
+      later(() => setLit(false), LIT_MS)
+      onSuccess()
     }
 
     const el = flierRef.current
@@ -79,22 +142,12 @@ export function FollowTheFirefly({ level, onSuccess, paused }: GameProps) {
       el.style.transform = `translate(${x}px, ${y}px)`
       el.dataset.x = String(Math.round(x))
       el.dataset.y = String(Math.round(y))
+      el.dataset.holding = String(on)
     }
-
-    // Touch check, whether the cursor moved onto the friend or the friend flew under the cursor.
-    const c = cursor.current
-    if (!c || clock.current < catchableAt.current) return
-    const d = distance(c, pos.current)
-    if (d <= HITBOX[level]) {
-      catchableAt.current = clock.current + COOLDOWN_SECONDS
-      flight.current = dashAway(pos.current, c, bounds, DASH_SECONDS)
-      setLit(true)
-      setCaught((n) => n + 1)
-      later(() => setLit(false), LIT_MS)
-      onSuccess()
-    } else if (d <= HITBOX[level] + NEAR_EXTRA && clock.current - lastHover.current > HOVER_GAP_SECONDS) {
-      lastHover.current = clock.current
-      audio.hover()
+    const ring = ringRef.current
+    if (ring) {
+      const fill = Math.min(1, held.current / hold)
+      ring.style.strokeDashoffset = String(circumference * (1 - fill))
     }
   }, !paused)
 
@@ -116,6 +169,7 @@ export function FollowTheFirefly({ level, onSuccess, paused }: GameProps) {
     [],
   )
 
+  const friend = FRIEND[theme.name]
   return (
     <div
       ref={boxRef}
@@ -125,7 +179,7 @@ export function FollowTheFirefly({ level, onSuccess, paused }: GameProps) {
       onPointerLeave={() => {
         cursor.current = null
       }}
-      data-testid="firefly-game"
+      data-testid={moving ? 'firefly-game' : 'touch-game'}
     >
       {twinkles.map((t, i) => (
         <span
@@ -136,16 +190,51 @@ export function FollowTheFirefly({ level, onSuccess, paused }: GameProps) {
       ))}
 
       <p className="pointer-events-none absolute inset-x-0 top-4 text-center text-xl font-semibold text-(--text) opacity-70">
-        Move the mouse to touch the {FRIEND[theme.name]}!
+        {moving ? `Follow the ${friend} with the mouse!` : `Hold the mouse on the ${friend}!`}
       </p>
 
-      {/* Positioned by the frame loop; the inner box centers the sprite on that point. */}
+      {/* Positioned by the frame loop; the inner boxes center the ring and sprite on that point. */}
       <div
         ref={flierRef}
         className={`pointer-events-none absolute top-0 left-0 ${lit ? 's2-lit' : ''}`}
         style={{ transform: 'translate(-9999px, -9999px)' }}
         data-testid="firefly-anchor"
+        data-radius={radius}
       >
+        {/* The catch circle: a faint track, and an arc that fills while the cursor holds on. */}
+        <svg
+          className="absolute overflow-visible"
+          style={{ left: -ringBox / 2, top: -ringBox / 2 }}
+          width={ringBox}
+          height={ringBox}
+          viewBox={`0 0 ${ringBox} ${ringBox}`}
+          aria-hidden="true"
+        >
+          <circle
+            cx={ringBox / 2}
+            cy={ringBox / 2}
+            r={ringR}
+            fill="none"
+            stroke="var(--text)"
+            strokeOpacity={0.18}
+            strokeWidth={5}
+            strokeDasharray="6 10"
+          />
+          <circle
+            ref={ringRef}
+            cx={ringBox / 2}
+            cy={ringBox / 2}
+            r={ringR}
+            fill="none"
+            stroke="var(--accent)"
+            strokeWidth={8}
+            strokeLinecap="round"
+            strokeDasharray={circumference}
+            strokeDashoffset={circumference}
+            transform={`rotate(-90 ${ringBox / 2} ${ringBox / 2})`}
+            data-testid="hold-ring"
+          />
+        </svg>
         <div
           className="absolute"
           style={{ left: -spriteSize / 2, top: -spriteSize / 2, width: spriteSize, height: spriteSize }}
@@ -167,4 +256,12 @@ export function FollowTheFirefly({ level, onSuccess, paused }: GameProps) {
       </div>
     </div>
   )
+}
+
+export function TouchTheFirefly(props: GameProps) {
+  return <FireflyGame {...props} moving={false} />
+}
+
+export function FollowTheFirefly(props: GameProps) {
+  return <FireflyGame {...props} moving />
 }

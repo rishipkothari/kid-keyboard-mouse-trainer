@@ -13,7 +13,7 @@ export type ThemeAssignment = Record<GameId, ThemeName>
 
 /**
  * A random theme for each game, re-rolled every time Random is picked.
- * Themes are dealt out evenly (3/3/2 for 8 games) and shuffled, so the mix always shows every theme.
+ * Themes are dealt out evenly (3/3/3 for 9 games) and shuffled, so the mix always shows every theme.
  */
 function shuffleThemes(): ThemeAssignment {
   const offset = Math.floor(Math.random() * THEME_ORDER.length) // which themes get the extra games

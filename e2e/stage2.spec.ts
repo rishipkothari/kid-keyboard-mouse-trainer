@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
-// Stage 2: Follow the Firefly, Pop the Balloon, Wake the Animal,
+// Stage 2: Touch the Firefly, Follow the Firefly, Pop the Balloon, Wake the Animal,
 // plus the shell's level-up, stars and round-complete flow (played through Pop the Balloon).
 
 /** Collect console errors and page crashes; each test asserts there are none. */
@@ -13,52 +13,82 @@ function watchErrors(page: Page): string[] {
   return errors
 }
 
-async function openGame(page: Page, id: 'firefly' | 'balloon' | 'animal') {
+async function openGame(page: Page, id: 'touch' | 'firefly' | 'balloon' | 'animal') {
   await page.goto('/')
   await page.getByTestId(`card-${id}`).click()
   await expect(page.getByTestId(`${id}-game`)).toBeVisible()
   await expect(page.getByTestId('level-badge')).toHaveAttribute('data-level', '1')
 }
 
-// --- Follow the Firefly ---
+// --- Touch the Firefly (still) and Follow the Firefly (moving) ---
 
-/** Move the mouse onto the firefly's current spot until the score reaches `expected`. */
-async function catchFirefly(page: Page, expected: number) {
-  await expect(async () => {
+/** Keep the mouse on the friend's center (following it if it moves) until the score reaches `expected`. */
+async function holdOnFirefly(page: Page, expected: number) {
+  const progress = page.getByTestId('progress')
+  const deadline = Date.now() + 15_000
+  while ((await progress.textContent()) !== `${expected} / 10`) {
+    expect(Date.now()).toBeLessThan(deadline)
     const box = await page.getByTestId('firefly').boundingBox()
-    expect(box).not.toBeNull()
-    await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2)
-    await expect(page.getByTestId('progress')).toHaveText(`${expected} / 10`, { timeout: 250 })
-  }).toPass({ timeout: 10_000, intervals: [50] })
+    if (box) await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.waitForTimeout(30)
+  }
 }
 
-test('firefly: touching it with the mouse scores, and 5 in a row reach level 2', async ({ page }) => {
-  const errors = watchErrors(page)
-  await openGame(page, 'firefly')
-  await expect(page.getByTestId('progress')).toHaveText('0 / 10')
+for (const id of ['touch', 'firefly'] as const) {
+  test(`${id}: holding the mouse on it scores, and 5 in a row reach level 2`, async ({ page }) => {
+    test.setTimeout(60_000)
+    const errors = watchErrors(page)
+    await openGame(page, id)
+    await expect(page.getByTestId('progress')).toHaveText('0 / 10')
+    const anchor = page.getByTestId('firefly-anchor')
+    const startRadius = Number(await anchor.getAttribute('data-radius'))
 
-  await catchFirefly(page, 1)
-  await expect(page.getByTestId('firefly')).toHaveAttribute('data-caught', '1')
-  for (let n = 2; n <= 5; n++) await catchFirefly(page, n)
-  await expect(page.getByTestId('level-badge')).toHaveAttribute('data-level', '2')
-  await expect(page.getByTestId('stars')).toHaveAttribute('data-stars', '5')
+    await holdOnFirefly(page, 1)
+    await expect(page.getByTestId('firefly')).toHaveAttribute('data-caught', '1')
+    for (let n = 2; n <= 5; n++) await holdOnFirefly(page, n)
+    await expect(page.getByTestId('level-badge')).toHaveAttribute('data-level', '2')
+    await expect(page.getByTestId('stars')).toHaveAttribute('data-stars', '5')
+    // Level 2 shrinks the catch circle.
+    expect(Number(await anchor.getAttribute('data-radius'))).toBeLessThan(startRadius)
 
-  // It keeps flying and still scores at level 2.
-  await catchFirefly(page, 6)
-  expect(errors).toEqual([])
+    await holdOnFirefly(page, 6)
+    expect(errors).toEqual([])
+  })
+
+  test(`${id}: brushing past it does not score`, async ({ page }) => {
+    await openGame(page, id)
+    await expect(page.getByTestId('firefly-anchor')).toHaveAttribute('data-x', /\d+/)
+    const main = (await page.locator('main').boundingBox())!
+    // Brush the mouse over the friend's center for a moment (shorter than the hold), then away.
+    for (let i = 0; i < 3; i++) {
+      const box = (await page.getByTestId('firefly').boundingBox())!
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+      await page.waitForTimeout(150)
+      await page.mouse.move(main.x + 5, main.y + main.height - 5)
+      await page.waitForTimeout(300)
+    }
+    await page.mouse.move(main.x + 5, main.y + main.height - 5)
+    await page.waitForTimeout(400)
+    await expect(page.getByTestId('progress')).toHaveText('0 / 10')
+  })
+}
+
+test('touch: the friend sits still until caught', async ({ page }) => {
+  await openGame(page, 'touch')
+  const anchor = page.getByTestId('firefly-anchor')
+  await expect(anchor).toHaveAttribute('data-x', /\d+/)
+  const before = [await anchor.getAttribute('data-x'), await anchor.getAttribute('data-y')]
+  await page.waitForTimeout(800)
+  expect([await anchor.getAttribute('data-x'), await anchor.getAttribute('data-y')]).toEqual(before)
 })
 
-test('firefly: hovering away from it does not score', async ({ page }) => {
+test('firefly: the friend keeps moving', async ({ page }) => {
   await openGame(page, 'firefly')
-  await expect(page.getByTestId('firefly-anchor')).toHaveAttribute('data-x', /\d+/)
-  // Park the mouse in the corner farthest from the firefly for a moment.
-  const main = (await page.locator('main').boundingBox())!
-  const box = (await page.getByTestId('firefly').boundingBox())!
-  const x = box.x + box.width / 2 < main.x + main.width / 2 ? main.x + main.width - 5 : main.x + 5
-  const y = box.y + box.height / 2 < main.y + main.height / 2 ? main.y + main.height - 5 : main.y + 5
-  await page.mouse.move(x, y)
-  await page.waitForTimeout(500)
-  await expect(page.getByTestId('progress')).toHaveText('0 / 10')
+  const anchor = page.getByTestId('firefly-anchor')
+  await expect(anchor).toHaveAttribute('data-x', /\d+/)
+  const before = [await anchor.getAttribute('data-x'), await anchor.getAttribute('data-y')]
+  await page.waitForTimeout(800)
+  expect([await anchor.getAttribute('data-x'), await anchor.getAttribute('data-y')]).not.toEqual(before)
 })
 
 // --- Pop the Balloon ---
