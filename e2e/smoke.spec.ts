@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
-const GAME_IDS = ['firefly', 'balloon', 'animal', 'monster', 'bee', 'keys', 'spell', 'stars']
+const GAME_IDS = ['touch', 'firefly', 'balloon', 'animal', 'monster', 'bee', 'keys', 'spell', 'stars']
 
 /** Collect console errors and page crashes; each test asserts there are none. */
 function watchErrors(page: Page): string[] {
@@ -12,7 +12,7 @@ function watchErrors(page: Page): string[] {
   return errors
 }
 
-test('home shows the title and all 8 game cards', async ({ page }) => {
+test('home shows the title and all 9 game cards', async ({ page }) => {
   const errors = watchErrors(page)
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Kids Computer Skills' })).toBeVisible()

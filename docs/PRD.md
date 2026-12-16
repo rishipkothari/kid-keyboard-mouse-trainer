@@ -2,7 +2,7 @@
 
 ## 1. Overview
 
-A single-page React application delivering 8 progressive mini-games teaching mouse and keyboard fundamentals to children as young as 3. No login, no data persistence, no server, no external assets. Built with Vite + React + TypeScript + Tailwind and deployed as a static site: the build produces a `dist/` folder of plain HTML, CSS and JS that any static host can serve.
+A single-page React application delivering 9 progressive mini-games teaching mouse and keyboard fundamentals to children as young as 3. No login, no data persistence, no server, no external assets. Built with Vite + React + TypeScript + Tailwind and deployed as a static site: the build produces a `dist/` folder of plain HTML, CSS and JS that any static host can serve.
 
 ---
 
@@ -74,7 +74,7 @@ A small pill in the top-right of the home screen lets parent/child cycle themes.
 ## 5. App Shell
 
 ### 5.1 Screens
-1. **Home** — game grid (8 cards), theme switcher, title
+1. **Home** — game grid (9 cards), theme switcher, title
 2. **Game** — full-screen game component with back button and live score
 3. **Round Complete** — celebration overlay (auto-dismisses after 3s, or tap to continue)
 
@@ -124,27 +124,32 @@ All sounds are procedurally generated via `OscillatorNode` + `GainNode`. No file
 
 ---
 
-## 8. The 8 Games
+## 8. The 9 Games
 
 ---
 
-### Game 1 — Follow the Firefly
+### Games 1a and 1b — Touch the Firefly (still) and Follow the Firefly (moving)
 **Ladder:** Mouse Tier 1 — Cursor Awareness
 
-**Objective:** Move the cursor to touch a glowing firefly. No clicking required.
+Two separate games (two home cards), no difficulty setting: Touch the Firefly comes first because a still target is easier; Follow the Firefly adds motion.
+
+**Objective:** Rest the cursor on a glowing firefly. No clicking required.
 
 **Mechanics:**
-- A firefly SVG floats on a dark background using a smooth bezier path animation
-- When cursor overlaps firefly hitbox (generous, ~60px radius), firefly "lights up", plays tone, score increments, firefly moves to new position
-- Firefly speed increases with level (slow drift → gentle float → playful zigzag)
+- A catch needs the cursor inside a circle around the firefly for a minimum hold time, so sweeping past it doesn't count
+- A dashed circle shows the catch area; an arc fills around it while the cursor holds on and drains (twice as fast) when it leaves
+- On a catch the firefly "lights up", plays a tone, the score increments, and it dashes to a new spot
+- Touch the Firefly: the firefly sits still between catches
+- Follow the Firefly: the firefly floats along gentle bezier arcs at a steady speed (60px/s at every level)
+- Levels shrink the circle and lengthen the hold
 
-**Level params:**
+**Level params (radius / hold):**
 
-| Level | Speed | Hitbox | Path complexity |
-|-------|-------|--------|----------------|
-| 1 | Very slow | 80px | Gentle arc |
-| 2 | Medium | 60px | Smooth curve |
-| 3 | Faster | 45px | Zigzag |
+| Level | Touch (still) | Follow (moving) |
+|-------|---------------|-----------------|
+| 1 | 90px / 0.5s | 95px / 0.6s |
+| 2 | 65px / 0.9s | 75px / 1.0s |
+| 3 | 45px / 1.3s | 60px / 1.5s |
 
 **Win condition:** 10 catches per round
 
