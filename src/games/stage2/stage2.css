@@ -1,4 +1,4 @@
-/* === Stage 2 game animations: firefly glow, balloon bursts, sleepy Zzz and wake-up hops === */
+/* === Stage 2 game animations: firefly glow, sleepy Zzz and wake-up hops === */
 
 /* Follow the Firefly: the halo that swells when the friend is touched. */
 .s2-halo {
@@ -28,22 +28,6 @@
 @keyframes s2-twinkle-dot {
   0%, 100% { opacity: 0.08; }
   50% { opacity: 0.35; }
-}
-
-/* Pop the Balloon: ring and flying bits when a balloon pops. */
-.s2-burst-ring {
-  animation: s2-burst-ring 0.5s ease-out forwards;
-}
-@keyframes s2-burst-ring {
-  0% { transform: scale(0.4); opacity: 0.9; }
-  100% { transform: scale(1.6); opacity: 0; }
-}
-.s2-burst-bit {
-  animation: s2-burst-bit 0.55s ease-out forwards;
-}
-@keyframes s2-burst-bit {
-  0% { transform: rotate(var(--angle)) translateX(0) scale(1); opacity: 1; }
-  100% { transform: rotate(var(--angle)) translateX(var(--dist)) scale(0.4); opacity: 0; }
 }
 
 /* Wake the Animal: floating Zzz, gentle breathing, the wake-up hop and sparkles. */

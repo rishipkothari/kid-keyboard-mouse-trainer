@@ -25,13 +25,29 @@ function Icon({ id }: { id: GameId }) {
           <path d="M60 20 Q52 26 48 32" {...stroke} strokeDasharray="3 5" />
         </>
       )
-    case 'balloon':
+    case 'click':
       return (
         <>
-          <ellipse cx="40" cy="32" rx="18" ry="22" fill="var(--accent)" />
-          <ellipse cx="33" cy="24" rx="4" ry="7" fill="#fff" opacity="0.5" />
-          <path d="M37 54 L43 54 L40 58 Z" fill="var(--accent)" />
-          <path d="M40 58 Q34 66 40 74" {...stroke} strokeWidth={2} />
+          {/* a still friend in its circle, and a mouse pointer clicking it */}
+          <circle cx="36" cy="36" r="24" {...stroke} strokeOpacity="0.35" strokeDasharray="4 6" />
+          <circle cx="36" cy="36" r="16" fill="var(--accent)" />
+          <circle cx="31" cy="33" r="3" fill="currentColor" />
+          <circle cx="41" cy="33" r="3" fill="currentColor" />
+          <path d="M30 41 Q36 46 42 41" {...stroke} strokeWidth={2.5} />
+          <path d="M50 48 L50 74 L56 67 L61 77 L66 75 L61 65 L70 65 Z" fill="currentColor" stroke="var(--accent)" strokeWidth="2" strokeLinejoin="round" />
+          <path d="M58 40 L62 34 M66 46 L73 44 M48 38 L46 31" stroke="var(--accent)" strokeWidth="3" strokeLinecap="round" />
+        </>
+      )
+    case 'clickmove':
+      return (
+        <>
+          {/* a friend floating along a dashed path, and a pointer chasing it */}
+          <path d="M8 62 Q22 30 40 40 T70 20" {...stroke} strokeOpacity="0.45" strokeDasharray="3 5" />
+          <circle cx="58" cy="24" r="14" fill="var(--accent)" />
+          <circle cx="54" cy="22" r="2.5" fill="currentColor" />
+          <circle cx="62" cy="22" r="2.5" fill="currentColor" />
+          <path d="M53 28 Q58 32 63 28" {...stroke} strokeWidth={2} />
+          <path d="M22 46 L22 72 L28 65 L33 75 L38 73 L33 63 L42 63 Z" fill="currentColor" stroke="var(--accent)" strokeWidth="2" strokeLinejoin="round" />
         </>
       )
     case 'animal':

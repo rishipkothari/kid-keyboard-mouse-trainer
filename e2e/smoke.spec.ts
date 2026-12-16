@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { openCard } from './levels.js'
 
-const MOUSE_IDS = ['touch', 'firefly', 'balloon', 'animal', 'monster', 'climb', 'bee']
+const MOUSE_IDS = ['touch', 'firefly', 'click', 'clickmove', 'animal', 'monster', 'climb', 'bee']
 const KEYBOARD_IDS = ['keys', 'spell', 'stars']
 const GAME_IDS = [...MOUSE_IDS, ...KEYBOARD_IDS]
 
@@ -46,7 +46,7 @@ test('picking a theme recolors home, and games open in that theme', async ({ pag
   await expect(root).toHaveAttribute('data-theme', 'farm')
   await expect(root).toHaveCSS('background-color', 'rgb(245, 230, 200)') // #f5e6c8
 
-  await openCard(page, 'balloon')
+  await openCard(page, 'click')
   await expect(root).toHaveAttribute('data-theme', 'farm')
 })
 

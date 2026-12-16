@@ -72,6 +72,61 @@ function shimmer(delay: number, count: number): void {
   }
 }
 
+interface VoiceOptions {
+  type?: OscillatorType
+  gain?: number
+  /** Pitch path: [seconds from the start, Hz], ramped linearly between points */
+  pitch: [number, number][]
+  /** Vibrato: rate (Hz) and depth (Hz) */
+  vibrato?: [number, number]
+  /** Soften buzzy waves: a lowpass (or bandpass, for a nasal sound) at this frequency */
+  filter?: { type: BiquadFilterType; freq: number; q?: number }
+}
+
+/** A sung or spoken-like sound: one oscillator following a pitch path, with optional vibrato and filter. */
+function voice(delay: number, duration: number, opts: VoiceOptions): void {
+  const audio = getContext()
+  if (!audio) return
+  const { c, out } = audio
+  const { type = 'sine', gain = 0.2, pitch, vibrato, filter } = opts
+  const start = c.currentTime + delay
+  const end = start + duration
+
+  const osc = c.createOscillator()
+  osc.type = type
+  osc.frequency.setValueAtTime(pitch[0][1], start)
+  for (const [t, f] of pitch.slice(1)) osc.frequency.linearRampToValueAtTime(f, start + t)
+
+  const env = c.createGain()
+  env.gain.setValueAtTime(0.0001, start)
+  env.gain.exponentialRampToValueAtTime(gain, start + Math.min(0.04, duration / 4))
+  env.gain.setValueAtTime(gain, Math.max(start + 0.04, end - duration * 0.3))
+  env.gain.exponentialRampToValueAtTime(0.0001, end)
+
+  let last: AudioNode = osc
+  if (filter) {
+    const f = c.createBiquadFilter()
+    f.type = filter.type
+    f.frequency.value = filter.freq
+    f.Q.value = filter.q ?? 1
+    last.connect(f)
+    last = f
+  }
+  last.connect(env).connect(out)
+
+  if (vibrato) {
+    const lfo = c.createOscillator()
+    const depth = c.createGain()
+    lfo.frequency.value = vibrato[0]
+    depth.gain.value = vibrato[1]
+    lfo.connect(depth).connect(osc.frequency)
+    lfo.start(start)
+    lfo.stop(end + 0.05)
+  }
+  osc.start(start)
+  osc.stop(end + 0.05)
+}
+
 export const sounds = {
   /** Soft rising tone: cursor touches or approaches a target. */
   hover(): void {
@@ -141,6 +196,54 @@ export const sounds = {
     note(440, 0.13, 0.08, { type: 'square', gain: 0.04, slideTo: 300 })
     note(350, 0.3, 0.13, { type: 'square', gain: 0.05, slideTo: 470 })
     note(470, 0.43, 0.08, { type: 'square', gain: 0.04, slideTo: 320 })
+  /** A frog's "rib-bit": two creaky croaks. */
+  ribbit(): void {
+    const croak = { type: 'sawtooth' as const, gain: 0.16, vibrato: [32, 45] as [number, number], filter: { type: 'lowpass' as const, freq: 1100 } }
+    voice(0, 0.13, { ...croak, pitch: [[0, 300], [0.13, 250]] })
+    voice(0.17, 0.17, { ...croak, pitch: [[0, 360], [0.17, 270]] })
+  },
+  /** A pig's "oink oink": quick, high, nasal slides. */
+  oink(): void {
+    const grunt = { type: 'square' as const, gain: 0.12, filter: { type: 'bandpass' as const, freq: 1100, q: 2.5 } }
+    voice(0, 0.16, { ...grunt, pitch: [[0, 420], [0.06, 640], [0.16, 380]] })
+    voice(0.2, 0.2, { ...grunt, pitch: [[0, 460], [0.07, 720], [0.2, 400]] })
+  },
+  /** A cow's long, low "moo". */
+  moo(): void {
+    voice(0, 1.0, {
+      type: 'sawtooth',
+      gain: 0.22,
+      pitch: [[0, 165], [0.18, 185], [1.0, 120]],
+      vibrato: [5, 4],
+      filter: { type: 'lowpass', freq: 800 },
+    })
+  },
+  /** A sheep's wobbly "baa". */
+  baa(): void {
+    voice(0, 0.6, {
+      type: 'sawtooth',
+      gain: 0.16,
+      pitch: [[0, 330], [0.1, 310], [0.6, 280]],
+      vibrato: [8, 18],
+      filter: { type: 'lowpass', freq: 1500 },
+    })
+  },
+  /** A chick's "peep peep": short, high chirps. */
+  peep(): void {
+    ;[0, 0.14, 0.28].forEach((d, i) => voice(d, 0.09, { type: 'triangle', gain: 0.12, pitch: [[0, 2300 + i * 150], [0.09, 3100 + i * 150]] }))
+  },
+  /** A planet's springy wobble. */
+  wobble(): void {
+    voice(0, 0.45, { type: 'sine', gain: 0.18, pitch: [[0, 260], [0.45, 520]], vibrato: [11, 40] })
+  },
+  /** A UFO's warbly beam. */
+  beam(): void {
+    voice(0, 0.55, { type: 'sine', gain: 0.14, pitch: [[0, 1100], [0.55, 500]], vibrato: [16, 90] })
+  },
+  /** A leaf's twirl: a soft whoosh up and a sparkle. */
+  twirl(): void {
+    voice(0, 0.35, { type: 'triangle', gain: 0.12, pitch: [[0, 500], [0.35, 1300]] })
+    shimmer(0.2, 4)
   },
 } as const
 

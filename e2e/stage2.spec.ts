@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import { continueIfBreak, openCard } from './levels.js'
 
-// Stage 2: Touch the Firefly, Follow the Firefly, Pop the Balloon, Wake the Animal,
-// plus the shell's level-up and counter flow (played through Pop the Balloon).
+// Stage 2: Touch the Firefly, Follow the Firefly, Click the Frog (still), Catch the Leaf (moving),
+// Wake the Animal, plus the shell's level-up and counter flow (played through Click the Frog).
 
 /** Collect console errors and page crashes; each test asserts there are none. */
 function watchErrors(page: Page): string[] {
@@ -14,7 +14,7 @@ function watchErrors(page: Page): string[] {
   return errors
 }
 
-async function openGame(page: Page, id: 'touch' | 'firefly' | 'balloon' | 'animal') {
+async function openGame(page: Page, id: 'touch' | 'firefly' | 'click' | 'clickmove' | 'animal') {
   await page.goto('/')
   await openCard(page, id)
   await expect(page.getByTestId(`${id}-game`)).toBeVisible()
@@ -94,76 +94,123 @@ test('firefly: the friend keeps moving', async ({ page }) => {
   expect([await anchor.getAttribute('data-x'), await anchor.getAttribute('data-y')]).not.toEqual(before)
 })
 
-// --- Pop the Balloon ---
+// --- Click the Frog (still) and Catch the Leaf (moving) ---
 
-/** Click a balloon that is fully on screen until the score reaches `expected`. */
-async function popBalloon(page: Page, expected: number, autoContinue = true) {
+/** Click the center of the target until the score reaches `expected`. */
+async function clickTarget(page: Page, expected: number, autoContinue = true) {
   const progress = page.getByTestId('progress')
+  const target = page.locator('[data-testid="click-target"][data-reacting="false"]')
   await expect(async () => {
-    const main = (await page.locator('main').boundingBox())!
-    const centers = await page.getByTestId('balloon').evaluateAll((els) =>
-      els.map((el) => {
-        const r = el.getBoundingClientRect()
-        return { x: r.x + r.width / 2, y: r.y + r.height / 2 }
-      }),
-    )
-    const onScreen = centers.filter((c) => c.y > main.y + 60 && c.y < main.y + main.height - 40)
-    expect(onScreen.length).toBeGreaterThan(0)
-    await page.mouse.click(onScreen[0].x, onScreen[0].y)
+    const box = (await target.boundingBox())!
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
     await expect(progress).toHaveAttribute('data-total', String(expected), { timeout: 300 })
   }).toPass({ timeout: 15_000, intervals: [100] })
   if (autoContinue) await continueIfBreak(page)
 }
 
-test('balloon: clicking pops it, clicking the sky does nothing, 10 pops reach level 2', async ({ page }) => {
-  test.setTimeout(90_000)
-  const errors = watchErrors(page)
-  await openGame(page, 'balloon')
-
-  // Empty sky: no score and no miss.
+/** A point in the play area well away from the target's circle. */
+async function emptySpot(page: Page) {
   const main = (await page.locator('main').boundingBox())!
-  await page.mouse.click(main.x + 10, main.y + 70)
-  await expect(page.getByTestId('feedback')).toHaveCount(0)
+  const box = (await page.getByTestId('click-target').boundingBox())!
+  const cx = box.x + box.width / 2
+  const cy = box.y + box.height / 2
+  const corners = [
+    { x: main.x + 20, y: main.y + main.height - 20 },
+    { x: main.x + main.width - 20, y: main.y + main.height - 20 },
+    { x: main.x + 20, y: main.y + 80 },
+    { x: main.x + main.width - 20, y: main.y + 80 },
+  ]
+  return corners.sort((p, q) => Math.hypot(q.x - cx, q.y - cy) - Math.hypot(p.x - cx, p.y - cy))[0]
+}
 
-  await popBalloon(page, 1)
-  await expect(page.getByTestId('burst').first()).toBeAttached()
-  for (let n = 2; n <= 10; n++) await popBalloon(page, n)
-  await expect(page.getByTestId('level-badge')).toHaveAttribute('data-level', '2')
+for (const id of ['click', 'clickmove'] as const) {
+  test(`${id}: clicking the target scores with a burst, empty space does nothing, 10 reach level 2`, async ({ page }) => {
+    test.setTimeout(90_000)
+    const errors = watchErrors(page)
+    await openGame(page, id)
+    const target = page.getByTestId('click-target')
+    await expect(target).toHaveAttribute('data-x', /\d+/)
+    const startRadius = Number(await target.getAttribute('data-radius'))
 
-  // Level 2 sends two balloons up at once.
-  await expect(page.getByTestId('balloon')).toHaveCount(2, { timeout: 8000 })
-  expect(errors).toEqual([])
+    // Empty space: no score and no miss.
+    const spot = await emptySpot(page)
+    await page.mouse.click(spot.x, spot.y)
+    await page.waitForTimeout(300)
+    await expect(page.getByTestId('feedback')).toHaveCount(0)
+    await expect(page.getByTestId('progress')).toHaveAttribute('data-total', '0')
+
+    await clickTarget(page, 1)
+    await expect(page.getByTestId('success-burst').first()).toBeAttached()
+    await expect(target).toHaveAttribute('data-hits', '1')
+    for (let n = 2; n <= 10; n++) await clickTarget(page, n)
+    await expect(page.getByTestId('level-badge')).toHaveAttribute('data-level', '2')
+    await expect(page.getByTestId('progress')).toHaveAttribute('data-progress', '0')
+    // Level 2 shrinks the circle.
+    expect(Number(await target.getAttribute('data-radius'))).toBeLessThan(startRadius)
+    await clickTarget(page, 11)
+    expect(errors).toEqual([])
+  })
+}
+
+test('click: the target sits still, then shows up somewhere new after a click', async ({ page }) => {
+  await openGame(page, 'click')
+  const target = page.getByTestId('click-target')
+  await expect(target).toHaveAttribute('data-x', /\d+/)
+  const before = [await target.getAttribute('data-x'), await target.getAttribute('data-y')]
+  await page.waitForTimeout(800)
+  expect([await target.getAttribute('data-x'), await target.getAttribute('data-y')]).toEqual(before)
+  await clickTarget(page, 1)
+  await expect(target).toHaveAttribute('data-reacting', 'false')
+  expect([await target.getAttribute('data-x'), await target.getAttribute('data-y')]).not.toEqual(before)
 })
 
-test('balloon: one that floats away counts as a miss', async ({ page }) => {
-  test.setTimeout(45_000)
-  await openGame(page, 'balloon')
-  await expect(page.getByTestId('balloon')).toHaveCount(1)
-  await expect(page.getByTestId('feedback')).toHaveAttribute('data-kind', 'encourage', { timeout: 20_000 })
-  await expect(page.getByTestId('progress')).toHaveAttribute('data-total', '0')
+test('clickmove: the target keeps moving', async ({ page }) => {
+  await openGame(page, 'clickmove')
+  const target = page.getByTestId('click-target')
+  await expect(target).toHaveAttribute('data-x', /\d+/)
+  const before = [await target.getAttribute('data-x'), await target.getAttribute('data-y')]
+  await page.waitForTimeout(800)
+  expect([await target.getAttribute('data-x'), await target.getAttribute('data-y')]).not.toEqual(before)
 })
 
-test('shell via balloons: counter fills with balloons, level-up empties it, a miss changes nothing', async ({ page }) => {
+test('click on the farm: a different animal each time', async ({ page }) => {
+  await page.goto('/')
+  await page.getByTestId('theme-farm').click()
+  await openCard(page, 'click')
+  await expect(page.getByTestId('game-title')).toHaveText('Click the Animals')
+  const target = page.getByTestId('click-target')
+  const first = await target.getAttribute('data-kind')
+  expect(['pig', 'cow', 'sheep', 'chick']).toContain(first)
+  await clickTarget(page, 1)
+  await expect(target).toHaveAttribute('data-reacting', 'false')
+  expect(await target.getAttribute('data-kind')).not.toEqual(first)
+})
+
+test('shell via Click the Frog: counter fills, level-up empties it, a miss changes nothing', async ({ page }) => {
   test.setTimeout(120_000)
   const errors = watchErrors(page)
-  await openGame(page, 'balloon')
+  await openGame(page, 'click')
   const counter = page.getByTestId('progress')
   const level = page.getByTestId('level-badge')
   const filled = page.locator('[data-testid="counter-slot"][data-filled="true"]')
 
-  // Ten balloon shadows, no number on screen.
+  // Ten frog shadows, no number on screen.
   await expect(page.getByTestId('counter-slot')).toHaveCount(10)
   await expect(filled).toHaveCount(0)
-  for (let n = 1; n <= 4; n++) await popBalloon(page, n)
+  for (let n = 1; n <= 4; n++) await clickTarget(page, n)
   await expect(filled).toHaveCount(4)
 
-  // Let a balloon get away: a gentle miss, and the counter and level stay.
-  await expect(page.getByTestId('feedback')).toHaveAttribute('data-kind', 'encourage', { timeout: 20_000 })
+  // Clicking empty space is not a miss here, and the counter and level stay.
+  const spot = await emptySpot(page)
+  await page.mouse.click(spot.x, spot.y)
+  await page.waitForTimeout(300)
+  await expect(page.getByTestId('feedback')).toHaveCount(0)
   await expect(counter).toHaveAttribute('data-progress', '4')
+  await expect(level).toHaveAttribute('data-level', '1')
 
-  // The 10th pop ends level 1 with a break: the counter stays full until the child presses the arrow.
-  for (let n = 5; n <= 9; n++) await popBalloon(page, n)
-  await popBalloon(page, 10, false)
+  // The 10th click ends level 1 with a break: the counter stays full until the child presses the arrow.
+  for (let n = 5; n <= 9; n++) await clickTarget(page, n)
+  await clickTarget(page, 10, false)
   await expect(page.getByTestId('level-break')).toHaveAttribute('data-level', '1')
   await expect(filled).toHaveCount(10)
   await expect(page.getByTestId('break-home')).toBeVisible()
@@ -175,7 +222,7 @@ test('shell via balloons: counter fills with balloons, level-up empties it, a mi
   await expect(filled).toHaveCount(0)
   await expect(page.getByTestId('celebration')).toHaveCount(0)
 
-  await popBalloon(page, 11)
+  await clickTarget(page, 11)
   await expect(filled).toHaveCount(1)
   expect(errors).toEqual([])
 })

@@ -2,7 +2,7 @@
 // The 10 games in teaching order. Each game lives in its own file.
 import type { ComponentType } from 'react'
 import { FollowTheFirefly, TouchTheFirefly } from './FollowTheFirefly'
-import { PopTheBalloon } from './PopTheBalloon'
+import { CatchTheFriend, ClickTheFriend } from './ClickGames'
 import { WakeTheAnimal } from './WakeTheAnimal'
 import { FeedTheMonster } from './FeedTheMonster'
 import { ScrollClimb } from './ScrollClimb'
@@ -13,7 +13,7 @@ import { FallingStars } from './FallingStars'
 import type { SpriteName, ThemeName } from '../themes/themes'
 import type { GameProps } from './types'
 
-export type GameId = 'touch' | 'firefly' | 'balloon' | 'animal' | 'monster' | 'climb' | 'bee' | 'keys' | 'spell' | 'stars'
+export type GameId = 'touch' | 'firefly' | 'click' | 'clickmove' | 'animal' | 'monster' | 'climb' | 'bee' | 'keys' | 'spell' | 'stars'
 
 export interface GameDef {
   id: GameId
@@ -51,7 +51,26 @@ export const GAMES: GameDef[] = [
     counter: 'target',
     component: FollowTheFirefly,
   },
-  { id: 'balloon', title: 'Pop the Balloon', skill: 'Click', device: 'mouse', goal: 10, counter: 'balloon', component: PopTheBalloon },
+  {
+    id: 'click',
+    title: 'Click the Frog',
+    themeTitles: { space: 'Click the Planet', farm: 'Click the Animals' },
+    skill: 'Click',
+    device: 'mouse',
+    goal: 10,
+    counter: 'clicker',
+    component: ClickTheFriend,
+  },
+  {
+    id: 'clickmove',
+    title: 'Catch the Leaf',
+    themeTitles: { space: 'Catch the UFO', farm: 'Catch the Animals' },
+    skill: 'Click a moving target',
+    device: 'mouse',
+    goal: 10,
+    counter: 'drifter',
+    component: CatchTheFriend,
+  },
   {
     id: 'animal',
     title: 'Wake the Owl',
