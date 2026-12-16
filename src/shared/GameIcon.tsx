@@ -96,6 +96,29 @@ function Icon({ id }: { id: GameId }) {
           <text x="40" y="74" fontSize="12" fontWeight="800" textAnchor="middle" fill="currentColor">sun</text>
         </>
       )
+    case 'count':
+      return (
+        <>
+          {/* three dots like a die, and the 3 key */}
+          <rect x="8" y="10" width="40" height="40" rx="10" {...stroke} />
+          <circle cx="18" cy="20" r="5" fill="var(--accent)" />
+          <circle cx="28" cy="30" r="5" fill="var(--accent)" />
+          <circle cx="38" cy="40" r="5" fill="var(--accent)" />
+          <rect x="42" y="40" width="30" height="30" rx="7" fill="var(--accent)" />
+          <text x="57" y="63" fontSize="22" fontWeight="900" textAnchor="middle" fill="var(--accent-text)">3</text>
+        </>
+      )
+    case 'code':
+      return (
+        <>
+          {/* a door with a code sign above it */}
+          <rect x="16" y="6" width="48" height="20" rx="5" fill="var(--accent)" />
+          <text x="40" y="22" fontSize="15" fontWeight="900" textAnchor="middle" fill="var(--accent-text)">1 2</text>
+          <path d="M24 76 V44 A16 16 0 0 1 56 44 V76" {...stroke} />
+          <circle cx="49" cy="60" r="3" fill="currentColor" />
+          <rect x="62" y="48" width="12" height="16" rx="2" fill="currentColor" opacity="0.6" />
+        </>
+      )
   }
 }
 

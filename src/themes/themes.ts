@@ -4,6 +4,7 @@ import { Chick, Firefly, Rocket } from './sprites/Mascots'
 import { STAGE2_SPRITES } from './sprites/stage2'
 import { STAGE3_SPRITES } from './sprites/stage3'
 import { STAGE4_SPRITES } from './sprites/stage4'
+import { STAGE9_SPRITES } from './sprites/stage9'
 
 export type ThemeName = 'forest' | 'space' | 'farm'
 
@@ -20,6 +21,9 @@ export type SpriteName =
   | 'critter'
   | 'star'
   | 'trash'
+  | 'countable'
+  | 'countableAlt'
+  | 'codeDoor'
 
 export interface SpriteProps {
   theme: Theme
@@ -32,7 +36,7 @@ export type SpriteSet = Record<ThemeName, Partial<Record<SpriteName, ComponentTy
 
 /** A theme's sprites: its mascot, then each stage's art (later entries win). */
 function spritesFor(name: ThemeName, mascot: ComponentType<SpriteProps>): Theme['sprites'] {
-  return { mascot, target: mascot, ...STAGE2_SPRITES[name], ...STAGE3_SPRITES[name], ...STAGE4_SPRITES[name] }
+  return { mascot, target: mascot, ...STAGE2_SPRITES[name], ...STAGE3_SPRITES[name], ...STAGE4_SPRITES[name], ...STAGE9_SPRITES[name] }
 }
 
 export interface Theme {
