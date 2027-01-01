@@ -22,6 +22,7 @@ import {
   loadCollection,
   type Collection,
 } from "./stickers";
+import { CheckIcon } from "./icons";
 
 interface Props {
   choice: ThemeChoice;
@@ -239,9 +240,10 @@ function StickerBookButton() {
               type="button"
               onClick={() => setBook(null)}
               data-testid="close-sticker-book"
-              className="cursor-pointer rounded-full bg-(--accent) px-8 py-3 text-2xl font-extrabold text-(--accent-text) shadow-lg transition hover:scale-105"
+              aria-label="Close the sticker book"
+              className="flex h-20 w-20 shrink-0 cursor-pointer items-center justify-center rounded-full bg-(--accent) text-(--accent-text) shadow-lg transition hover:scale-110"
             >
-              Done
+              <CheckIcon />
             </button>
           </div>
         </div>

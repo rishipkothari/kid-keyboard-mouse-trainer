@@ -10,6 +10,7 @@ import { useTheme } from '../themes/ThemeContext'
 import { Sprite } from '../themes/sprites/Sprite'
 import type { SpriteName } from '../themes/themes'
 import './celebration.css'
+import { ArrowIcon, HouseIcon, RepeatIcon } from './icons'
 import { StickerArt, StickerBook, addSticker, loadCollection, stickerChoices, type Collection, type StickerDef } from './stickers'
 
 type Phase = 'gift' | 'bubbles' | 'sticker' | 'book'
@@ -199,7 +200,7 @@ export function Celebration({ object, onRepeat, onPlayAgain, onHome }: Props) {
   )
 
   const button =
-    'cursor-pointer rounded-full px-8 py-3 text-2xl font-extrabold shadow-lg transition hover:scale-105 active:scale-95'
+    'flex shrink-0 cursor-pointer items-center justify-center rounded-full shadow-lg transition hover:scale-110 active:scale-95'
 
   return (
     <div
@@ -297,9 +298,10 @@ export function Celebration({ object, onRepeat, onPlayAgain, onHome }: Props) {
             type="button"
             onClick={() => setPhase('sticker')}
             data-testid="skip-bubbles"
-            className="absolute right-6 bottom-6 cursor-pointer rounded-full bg-white/20 px-5 py-2 text-lg font-bold text-white transition hover:bg-white/30"
+            aria-label="Go on to the stickers"
+            className="absolute right-6 bottom-6 flex h-20 w-20 cursor-pointer items-center justify-center rounded-full bg-white/25 text-white transition hover:scale-110 hover:bg-white/35"
           >
-            Next
+            <ArrowIcon size={48} />
           </button>
         </>
       )}
@@ -331,25 +333,38 @@ export function Celebration({ object, onRepeat, onPlayAgain, onHome }: Props) {
         <div className="animate-pop flex max-h-full flex-col items-center gap-5 overflow-auto rounded-[2.5rem] bg-(--surface) px-8 py-8 text-(--text) shadow-2xl">
           <h2 className="text-4xl font-extrabold">Your sticker book</h2>
           <StickerBook collection={collection} on={theme} highlight={picked} size={56} />
-          <div className="flex flex-wrap justify-center gap-4">
-            {onRepeat && (
-              <button type="button" onClick={onRepeat} data-testid="repeat-level" className={`${button} bg-(--accent) text-(--accent-text)`}>
-                Level 3 again
-              </button>
-            )}
-            {onPlayAgain && (
-              <button type="button" onClick={onPlayAgain} data-testid="play-again" className={`${button} bg-(--bg)/60 text-(--text)`}>
-                Start at level 1
-              </button>
-            )}
+          <div className="flex flex-wrap items-center justify-center gap-8">
             <button
               type="button"
               onClick={onHome}
+              aria-label="Home"
               data-testid="celebration-home"
-              className={`${button} ${onPlayAgain ? 'bg-(--bg)/60 text-(--text)' : 'bg-(--accent) text-(--accent-text)'}`}
+              className={`${button} h-24 w-24 ${onPlayAgain ? 'bg-(--bg)/60 text-(--text)' : 'bg-(--accent) text-(--accent-text)'}`}
             >
-              Home
+              <HouseIcon />
             </button>
+            {onPlayAgain && (
+              <button
+                type="button"
+                onClick={onPlayAgain}
+                aria-label="Start again at level 1"
+                data-testid="play-again"
+                className={`${button} h-24 w-24 bg-(--bg)/60 text-(--text)`}
+              >
+                <RepeatIcon level={1} />
+              </button>
+            )}
+            {onRepeat && (
+              <button
+                type="button"
+                onClick={onRepeat}
+                aria-label="Play level 3 again"
+                data-testid="repeat-level"
+                className={`${button} h-24 w-24 bg-(--accent) text-(--accent-text)`}
+              >
+                <RepeatIcon level={3} />
+              </button>
+            )}
           </div>
         </div>
       )}
