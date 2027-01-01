@@ -35,9 +35,9 @@ Every project also gets the baseline from the playbook's `baseline.md` (type che
 | Auth | Not needed (no accounts) | | components/auth.md |
 | Secrets and env vars | Not needed (no secrets; any `VITE_` var would be public anyway) | | components/secrets.md |
 | Environments | Preview + Production only | | components/environments.md |
-| Third-party APIs | Not needed (Web Audio is a browser API) | | components/apis.md |
+| Third-party APIs | Not needed (Web Audio is a browser API; voice clips are made ahead of time with a local, open-source voice) | | components/apis.md |
 | Payments | Not needed | | components/payments.md |
-| File storage | Not needed (no files; SVG and audio are generated in code) | | components/storage.md |
+| File storage | Not needed (SVG and sound effects are generated in code; voice clips ship in the build, see `docs/voice.md`) | | components/storage.md |
 | Email | Not needed | | components/email.md |
 | Scheduled and background jobs | Not needed | | components/jobs.md |
 | Testing | Type check + Playwright smoke tests; no lint for now | ★ (Playwright) | components/testing.md |
@@ -119,3 +119,4 @@ Work through these with the `setup-component` skill, in this order. Tick them of
 
 - 2026-12-12: Stack planned (project entry in the playbook history).
 - 2026-12-13: Stack doc written; oxlint removed, Playwright added; Preview + Production only.
+- 2027-01-01: Spoken cues: Kokoro voice clips committed in `src/voice/clips`, made by `scripts/voice/generate.py` (Python, used only to make clips). First three games.

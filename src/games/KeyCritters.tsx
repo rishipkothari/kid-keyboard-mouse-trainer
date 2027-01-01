@@ -6,7 +6,7 @@ import { useCallback, useRef, useState, type CSSProperties } from 'react'
 import { Sprite } from '../themes/sprites/Sprite'
 import type { Level } from '../shared/useDifficulty'
 import { KeyCap, KeyboardMap, LetterTile } from './stage4/KeyArt'
-import { pickOther, shakeElement, useGameKeys, useTimeouts } from './stage4/keyboard'
+import { isLetter, pickOther, shakeElement, useGameKeys, useTimeouts } from './stage4/keyboard'
 import { ALPHABET, SPECIAL_KEYS, isSpecial, keyLabel, keySet } from './stage4/keys'
 import './stage4/stage4.css'
 import type { GameProps } from './types'
@@ -50,7 +50,7 @@ export function KeyCritters({ level, onSuccess, onMiss, paused }: GameProps) {
       if (key !== target.key) {
         shakeElement(displayRef.current)
         setMisses((m) => m + 1)
-        onMiss()
+        onMiss(`${isLetter(key) ? `That was ${keyLabel(key)}. ` : ''}Look for ${keyLabel(target.key)}.`)
         return
       }
       lettersSinceSpecial.current = isSpecial(key) ? 0 : lettersSinceSpecial.current + 1

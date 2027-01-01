@@ -18,7 +18,7 @@ export function PlaceholderGame({ level, onSuccess, onMiss, paused }: GameProps)
   return (
     <div
       className="relative h-full w-full cursor-pointer"
-      onClick={() => !paused && onMiss()}
+      onClick={() => !paused && onMiss('That was the background.')}
       data-testid="placeholder-game"
     >
       <p className="pointer-events-none absolute inset-x-0 top-6 text-center text-xl font-semibold text-(--text) opacity-70">

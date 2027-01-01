@@ -21,7 +21,8 @@ Run `npm run check` and fix every failure before committing. At the end of each 
 ## Conventions
 
 - No dependencies beyond React, Tailwind, Playwright and the template's dev tools without asking first (including icon libraries).
-- No external assets: no image files, audio files or CDN resources. Graphics are inline SVG React components; sounds are Web Audio API oscillators.
+- No external assets: no image files, audio files or CDN resources. Graphics are inline SVG React components; sounds are Web Audio API oscillators. One exception: the voice's clips in `src/voice/` (see `docs/voice.md`).
+- Spoken and on-screen lines describe what happened or what to do. No praise ("good job"), and no "wrong", "oops" or "almost". After adding a prompt key, run `scripts/voice/generate.py`; a test fails while a key has no clip.
 - Create the `AudioContext` inside an event handler or effect, never at module load.
 - No router or server code. Navigation is `useState` in `App.tsx`. The only stored data is the sticker book (one localStorage key, in `src/shared/stickers.tsx`); add no other storage without asking.
 - Keep the tool versions the template installed (TypeScript 7, Vite 8, React 19; `@playwright/test` pinned to the cloud's preinstalled Chromium). Don't upgrade majors without asking.

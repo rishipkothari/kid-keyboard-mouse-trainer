@@ -1,10 +1,14 @@
 // === AUDIO ===
-// All sounds are synthesized with OscillatorNode + GainNode. No audio files.
+// All sounds are synthesized with OscillatorNode + GainNode. The only audio files are the voice's clips (src/voice),
+// which share this AudioContext.
 // One shared AudioContext, created lazily on the first sound or user interaction
 // (never at module load), to satisfy browser autoplay rules.
 
 let ctx: AudioContext | null = null
 let master: GainNode | null = null
+const VOLUME = 0.5
+/** Sounds drop to this while the voice speaks. */
+const DUCKED = 0.18
 
 type WindowWithWebkit = Window & { webkitAudioContext?: typeof AudioContext }
 
@@ -15,7 +19,7 @@ function getContext(): { c: AudioContext; out: GainNode } | null {
     if (!Ctor) return null
     ctx = new Ctor()
     master = ctx.createGain()
-    master.gain.value = 0.5
+    master.gain.value = VOLUME
     master.connect(ctx.destination)
   }
   if (ctx.state === 'suspended') void ctx.resume()
@@ -25,6 +29,19 @@ function getContext(): { c: AudioContext; out: GainNode } | null {
 /** Call from a click or keydown handler so later sounds (e.g. on hover) can play. */
 export function unlockAudio(): void {
   getContext()
+}
+
+/** The shared context, for the voice. */
+export function audioOutput(): AudioContext | null {
+  return getContext()?.c ?? null
+}
+
+/** Turns the synthesized sounds down (after `delay` seconds) while the voice speaks, and back up after. */
+export function duckSounds(down: boolean, delay = 0): void {
+  if (!ctx || !master) return
+  const at = ctx.currentTime + delay
+  master.gain.cancelScheduledValues(ctx.currentTime)
+  master.gain.setTargetAtTime(down ? DUCKED : VOLUME, at, 0.05)
 }
 
 interface NoteOptions {

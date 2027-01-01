@@ -149,7 +149,8 @@ function PeekabooBoard({ level, onSuccess, onMiss, paused }: GameProps) {
         setWrong((w) => w + 1)
         if (level > 1) {
           setMisses((m) => m + 1)
-          onMiss()
+          const up = list.find((p) => p.state === 'up')
+          onMiss(`That was ${key.toUpperCase()}.${up ? ` Look for ${up.letter.toUpperCase()}.` : ''}`)
         }
         return
       }

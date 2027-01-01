@@ -6,6 +6,7 @@
 // 4. book:    the sticker lands in the sticker book. Level 3 again, a new game, or home.
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useAudio } from '../audio/useAudio'
+import { promptText } from '../voice/prompts'
 import { useTheme } from '../themes/ThemeContext'
 import { Sprite } from '../themes/sprites/Sprite'
 import type { SpriteName } from '../themes/themes'
@@ -238,7 +239,7 @@ export function Celebration({ object, onRepeat, onPlayAgain, onHome }: Props) {
 
       {phase === 'gift' && (
         <div className="animate-pop relative flex flex-col items-center gap-4 text-center text-white">
-          <h2 className="text-6xl font-extrabold drop-shadow-lg">You did it!</h2>
+          <h2 className="px-4 text-center text-5xl font-extrabold drop-shadow-lg">{promptText([onPlayAgain ? 'all-levels-done' : 'all-done-for-now'])}</h2>
           <button
             type="button"
             onClick={openGift}

@@ -18,7 +18,7 @@ A single-page React application delivering 9 progressive mini-games teaching mou
 - User accounts, saved progress, or analytics
 - Mobile/touch support (mouse + keyboard are the point)
 - Accessibility compliance (target users are sighted children at a desktop)
-- External asset dependencies (no image files, no audio files, no CDN sprites)
+- External asset dependencies (no image files, no audio files, no CDN sprites; the voice's own clips are the one exception, see `docs/voice.md`)
 - Server code, databases or storage of any kind
 
 ---
@@ -120,7 +120,7 @@ Single `useAudio()` hook, instantiates one `AudioContext` on first user interact
 | Level up | Fanfare: 3-note ascending + shimmer |
 | Game complete | Full celebratory sequence |
 
-All sounds are procedurally generated via `OscillatorNode` + `GainNode`. No files.
+All sounds are procedurally generated via `OscillatorNode` + `GainNode`. No files. The spoken cues are the exception: see `docs/voice.md`.
 
 ---
 

@@ -8,6 +8,8 @@ import { isLetter, shakeElement, useGameKeys, useTimeouts } from './stage4/keybo
 import { WordPicture } from './stage4/WordPictures'
 import { SPELL_WORDS, WordBag } from './stage4/words'
 import './stage4/stage4.css'
+import { typedKey, wordKey, type PromptKey, type SpokenWord } from '../voice/prompts'
+import { useInstruction, voice } from '../voice/voice'
 import type { GameProps } from './types'
 
 /** Pause after a finished word before the next one appears. */
@@ -16,12 +18,14 @@ const SPARKS = 14
 const SPARK_COLORS = ['#facc15', '#f472b6', '#60a5fa', '#4ade80', '#fb923c', '#c084fc']
 
 interface WordState {
-  word: string
+  word: SpokenWord
   /** How many words came before this one in the round; also a React key. */
   index: number
   typed: number
   done: boolean
 }
+
+const lettersOf = (word: string): PromptKey[] => word.split('').flatMap((ch) => typedKey(ch) ?? [])
 
 export function SpellTheWord({ level, onSuccess, onMiss, paused }: GameProps) {
   const audio = useAudio()
@@ -46,12 +50,16 @@ export function SpellTheWord({ level, onSuccess, onMiss, paused }: GameProps) {
       if (key !== word[typed]) {
         shakeElement(blankRef.current)
         setMisses((m) => m + 1)
-        onMiss()
+        const pressed = typedKey(key)
+        const wanted = typedKey(word[typed])
+        if (pressed && wanted) onMiss(['that-was', pressed, 'look-for', wanted])
         return
       }
 
       audio.hover()
       const finished = typed + 1 === word.length
+      const letter = typedKey(key)
+      if (letter) voice.echo(letter, ...(finished ? [wordKey(word)] : []))
       setState({ word, index, typed: typed + 1, done: finished })
       if (finished) {
         const r = blanksRef.current?.getBoundingClientRect()
@@ -66,6 +74,7 @@ export function SpellTheWord({ level, onSuccess, onMiss, paused }: GameProps) {
   useGameKeys(onKey, paused)
 
   const { word, typed, done, index } = state
+  useInstruction(index === 0 ? ['spell-the-word', wordKey(word)] : [wordKey(word)], index, paused, lettersOf(word))
   const letters = word.split('')
   const tile = word.length === 5 ? 'min(13vh, 6.5rem, 17vw)' : 'min(14vh, 7rem, 20vw)'
 

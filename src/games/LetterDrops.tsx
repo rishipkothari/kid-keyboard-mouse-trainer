@@ -144,7 +144,7 @@ export function LetterDrops({ level, onSuccess, onMiss, paused }: GameProps) {
         // Level 1 never counts a miss: the letter just lands and a new one comes.
         if (lvl > 1) {
           setMisses((m) => m + gone.length)
-          onMissRef.current('It landed. Catch the next one!')
+          onMissRef.current(`The ${gone[0].letter.toUpperCase()} landed. Here comes another.`)
         }
       }
 
@@ -187,7 +187,8 @@ export function LetterDrops({ level, onSuccess, onMiss, paused }: GameProps) {
         setWrong((w) => w + 1)
         if (level > 1) {
           setMisses((m) => m + 1)
-          onMiss()
+          const lowest = drops.reduce<Drop | null>((a, d) => (!a || d.y > a.y ? d : a), null)
+          onMiss(`That was ${key.toUpperCase()}.${lowest ? ` Look for ${lowest.letter.toUpperCase()}.` : ''}`)
         }
         return
       }

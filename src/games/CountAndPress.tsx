@@ -108,7 +108,7 @@ export function CountAndPress({ level, onSuccess, onMiss, paused }: GameProps) {
         setWrong((w) => w + 1)
         if (level > 1) {
           setMisses((m) => m + 1)
-          onMiss('Count again!')
+          onMiss("Let's count them.")
         }
         return
       }

@@ -131,7 +131,7 @@ export function FallingStars({ level, onSuccess, onMiss, paused }: GameProps) {
         words = words.filter((w) => w.y < 1)
         for (const w of down) {
           addEffect({ kind: 'poof', word: w.word, x: w.x, top: topFor(1, heightRef.current) })
-          onMissRef.current()
+          onMissRef.current('The word landed. Here comes another.')
         }
         setLanded((n) => n + down.length)
         sinceSpawn.current = 0
