@@ -1,12 +1,13 @@
 // === HUD ===
-// The strip across the top of every game: back, title, the level's counter, level badge.
+// The strip across the top of every game: back, title, the level's counter, level badge, theme menu.
 // The counter is one of the game's own objects per success (fireflies, comets, balloons...):
 // a faint shadow for each one still to get, filled in as the child scores. It empties at each new level.
 import { useTheme } from '../themes/ThemeContext'
 import { Sprite } from '../themes/sprites/Sprite'
-import type { SpriteName } from '../themes/themes'
+import type { SpriteName, ThemeName } from '../themes/themes'
 import type { Level } from './useDifficulty'
 import { shadowStyle } from './stickers'
+import { ThemeMenu } from './ThemeMenu'
 
 interface Props {
   title: string
@@ -17,6 +18,9 @@ interface Props {
   /** Successes so far this game, across levels (for tests) */
   total: number
   onBack: () => void
+  themeMenu: boolean
+  onThemeMenu: (open: boolean) => void
+  onChooseTheme: (name: ThemeName) => void
 }
 
 const ICON = 30
@@ -25,7 +29,7 @@ function Counter({ progress, goal, counter, total }: Pick<Props, 'progress' | 'g
   const theme = useTheme()
   return (
     <div
-      className="flex items-center gap-1"
+      className="flex items-center lg:gap-1"
       data-testid="progress"
       data-progress={progress}
       data-goal={goal}
@@ -57,9 +61,9 @@ function Counter({ progress, goal, counter, total }: Pick<Props, 'progress' | 'g
   )
 }
 
-export function Hud({ title, level, progress, goal, counter, total, onBack }: Props) {
+export function Hud({ title, level, progress, goal, counter, total, onBack, themeMenu, onThemeMenu, onChooseTheme }: Props) {
   return (
-    <header className="relative z-20 flex flex-wrap items-center gap-x-4 gap-y-2 bg-(--surface)/90 px-4 py-3 text-(--text) shadow-md">
+    <header className="relative z-50 flex flex-wrap items-center gap-x-4 gap-y-2 bg-(--surface)/90 px-4 py-3 text-(--text) shadow-md">
       <button
         type="button"
         onClick={onBack}
@@ -72,11 +76,11 @@ export function Hud({ title, level, progress, goal, counter, total, onBack }: Pr
         </svg>
       </button>
 
-      <h1 className="min-w-0 flex-1 truncate text-2xl font-extrabold sm:text-3xl" data-testid="game-title">
+      <h1 className="min-w-0 flex-1 truncate text-2xl font-extrabold lg:text-3xl" data-testid="game-title">
         {title}
       </h1>
 
-      <div className="ml-auto flex items-center gap-4">
+      <div className="ml-auto flex items-center gap-2 lg:gap-4">
         <Counter progress={progress} goal={goal} counter={counter} total={total} />
         <div
           className="shrink-0 rounded-full bg-(--accent) px-4 py-2 text-lg font-extrabold text-(--accent-text)"
@@ -85,6 +89,7 @@ export function Hud({ title, level, progress, goal, counter, total, onBack }: Pr
         >
           Level {level}
         </div>
+        <ThemeMenu open={themeMenu} onOpen={onThemeMenu} onChoose={onChooseTheme} />
       </div>
     </header>
   )
