@@ -91,7 +91,7 @@ export function NumberCode({ level, onSuccess, onMiss, paused }: GameProps) {
         setWrong((w) => w + 1)
         if (level > 1) {
           setMisses((m) => m + 1)
-          onMiss('Look at the sign!')
+          onMiss(`The sign says ${code[typed]}.`)
         }
         return
       }

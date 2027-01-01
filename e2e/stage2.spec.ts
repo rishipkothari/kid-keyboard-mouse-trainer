@@ -272,7 +272,7 @@ test('animal: a single click wiggles (a miss), a double-click wakes, 10 wakes re
   await expect(sleeping(page)).toHaveCount(2)
   await expect(page.getByTestId('animal-timer')).toBeVisible()
   await sleeping(page).first().click()
-  await expect(page.getByTestId('feedback')).toHaveText('Try double clicking!')
+  await expect(page.getByTestId('feedback')).toHaveText('Two quick clicks wake the owl.')
   await expect(page.getByTestId('progress')).toHaveAttribute('data-total', '10')
   await wakeOne(page, 11)
   await wakeOne(page, 12)

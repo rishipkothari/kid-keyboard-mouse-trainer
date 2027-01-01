@@ -69,7 +69,7 @@ test.describe('Feed the Monster', () => {
     await expect(page.getByTestId('game-title')).toHaveText('Feed the Bear')
     await feed(page)
     await expect(progress(page)).toHaveAttribute('data-total', '1')
-    await expect(page.getByTestId('feedback')).toHaveAttribute('data-kind', 'success')
+    await expect(page.getByTestId('feedback')).toHaveCount(0) // sparks and a chime, no praise
     // Sparks burst at the mouth (64% of the way down the animal).
     const burst = (await page.getByTestId('success-burst').boundingBox())!
     const animal = (await page.getByTestId('monster').boundingBox())!
@@ -130,7 +130,7 @@ test.describe('Feed the Monster', () => {
     const food = readyFood(page).first()
     const home = await center(food)
     await dragFromTo(page, home, await center(page.getByTestId('trash')))
-    await expect(page.getByTestId('feedback')).toHaveText('Feed the bear, not the trash!')
+    await expect(page.getByTestId('feedback')).toHaveText("That's the trash can. The bear is over here.")
     await expect(page.getByTestId('feedback')).toHaveAttribute('data-kind', 'encourage')
     await expect(progress(page)).toHaveAttribute('data-total', '20')
     // The food comes back home.

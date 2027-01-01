@@ -9,6 +9,7 @@ import type { ThemeName } from '../themes/themes'
 import { Sprite } from '../themes/sprites/Sprite'
 import { randomBetween, useElementSize, useFrameLoop, useLatest, useTimeouts } from './stage2/hooks'
 import './stage2/stage2.css'
+import { useInstruction } from '../voice/voice'
 import type { GameProps } from './types'
 
 /** Largest animal size (px) per level; shrinks to fit small screens. */
@@ -20,11 +21,11 @@ const SINGLE_CLICK_WAIT_MS = 400
 /** Pause after the last animal wakes before the next sleepy set. */
 const NEXT_SET_MS = 1300
 
-const NAMES: Record<ThemeName, [string, string]> = {
+const NAMES = {
   forest: ['owl', 'owls'],
   space: ['alien', 'aliens'],
   farm: ['piglet', 'piglets'],
-}
+} as const satisfies Record<ThemeName, readonly [string, string]>
 
 interface Spot {
   x: number
@@ -114,7 +115,9 @@ export function WakeTheAnimal({ level, onSuccess, onMiss, paused }: GameProps) {
   const theme = useTheme()
   const [boxRef, size] = useElementSize<HTMLDivElement>()
   const { later, cancel } = useTimeouts()
-  const latest = useLatest({ level, onMiss, paused })
+  const [one, many] = NAMES[theme.name]
+  const latest = useLatest({ level, many, one, onMiss, paused })
+  useInstruction([level === 1 ? `wake-${one}` : `wake-${many}`], level, paused, [`woke-${one}`, `two-clicks-${one}`, `new-${many}`])
 
   // The ref is the source of truth so quick clicks always see the newest set; state drives rendering.
   const current = useRef<AnimalSet>(makeSet(1, level))
@@ -148,7 +151,7 @@ export function WakeTheAnimal({ level, onSuccess, onMiss, paused }: GameProps) {
     remaining.current -= dt
     if (barRef.current) barRef.current.style.transform = `scaleX(${Math.max(0, remaining.current / s.timeLimit)})`
     if (remaining.current <= 0) {
-      latest.current.onMiss('Out of time!')
+      latest.current.onMiss([`new-${latest.current.many}`])
       freshSet()
     }
   }, timed && !paused)
@@ -163,7 +166,7 @@ export function WakeTheAnimal({ level, onSuccess, onMiss, paused }: GameProps) {
         if (current.current.id === setId) freshSet()
       }, NEXT_SET_MS)
     }
-    onSuccess(at)
+    onSuccess(at, [`woke-${one}`])
   }
 
   const handleClick = (animal: Animal, e: MouseEvent<HTMLButtonElement>) => {
@@ -186,14 +189,13 @@ export function WakeTheAnimal({ level, onSuccess, onMiss, paused }: GameProps) {
         const still = current.current.animals.find((a) => a.id === animal.id)
         if (!still || still.awake) return
         updateAnimal(animal.id, (a) => ({ ...a, wiggles: a.wiggles + 1 }))
-        latest.current.onMiss(latest.current.level === 2 ? 'Try double clicking!' : undefined)
+        latest.current.onMiss([`two-clicks-${latest.current.one}`])
       }, SINGLE_CLICK_WAIT_MS)
       pending.current.set(animal.id, timer)
     }
   }
 
   const animalSize = sizeFor(set.level, size.width, size.height)
-  const [one, many] = NAMES[theme.name]
 
   return (
     <div ref={boxRef} className="relative h-full w-full overflow-hidden select-none" data-testid="animal-game">

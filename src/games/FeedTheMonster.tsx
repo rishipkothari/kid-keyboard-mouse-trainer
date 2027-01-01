@@ -184,7 +184,7 @@ export function FeedTheMonster({ level, onSuccess, onMiss, paused }: GameProps) 
       later(() => setFoods((list) => list.map((f) => (f.id === food.id ? newFood(f.slot, f.kind) : f))), EAT_MS)
       later(() => setChomping((c) => Math.max(0, c - 1)), CHOMP_MS)
     } else if (overTrash(center)) {
-      onMiss(`Feed the ${name}, not the trash!`)
+      onMiss(`That's the trash can. The ${name} is over here.`)
     }
     // Otherwise it simply glides home: no drag means it renders at its slot, with a transition.
   }

@@ -11,6 +11,8 @@ import { ArrowKeys, usePressedKey } from './stage8/ArrowKeys'
 import { inBounds, isArrow, step, type Cell } from './stage8/grid'
 import { pickOther, shuffle, useGameKeys } from './stage4/keyboard'
 import './stage8/stage8.css'
+import { wordKey, type PromptKey } from '../voice/prompts'
+import { useInstruction, voice } from '../voice/voice'
 import type { GameProps } from './types'
 
 const GRIDS = {
@@ -79,13 +81,16 @@ function PickBoard({ level, onSuccess, onMiss, paused }: GameProps) {
         const all = Array.from({ length: count }, (_, i) => i).filter((i) => i !== index)
         setState({ ...s, target: pickOther(all, s.target), prompt: s.prompt + 1 })
         const box = cellEls.current[index]?.getBoundingClientRect()
-        onSuccess(box && { x: box.left + box.width / 2, y: box.top + box.height / 2 })
+        onSuccess(box && { x: box.left + box.width / 2, y: box.top + box.height / 2 }, ['you-picked-the', wordKey(pictures[index].word)])
         return
       }
       setReaction({ id: eventId.current, index, kind: 'no' })
       setWrong((n) => n + 1)
-      if (level === 1) audio.nope()
-      else onMiss(`Find the ${pictures[s.target].word}!`)
+      const line: PromptKey[] = ['thats-the', wordKey(pictures[index].word), 'find-the', wordKey(pictures[s.target].word)]
+      if (level === 1) {
+        audio.nope()
+        voice.commentIfQuiet(line)
+      } else onMiss(line)
     },
     [audio, cols, count, level, onMiss, onSuccess, pictures, press, rows],
   )
@@ -93,6 +98,12 @@ function PickBoard({ level, onSuccess, onMiss, paused }: GameProps) {
 
   const { at, target, prompt } = state
   const wanted = pictures[target]
+  useInstruction(
+    [...(prompt === 0 ? (['use-arrows-enter'] as const) : []), 'find-the', wordKey(wanted.word)],
+    prompt,
+    paused,
+    ['thats-the', 'you-picked-the', ...pictures.map((p) => wordKey(p.word))],
+  )
   const place = (c: Cell): CSSProperties => ({
     width: cell,
     height: cell,

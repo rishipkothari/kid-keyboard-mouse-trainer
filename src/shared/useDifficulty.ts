@@ -9,13 +9,6 @@ export type Level = 1 | 2 | 3
 
 export const MAX_LEVEL: Level = 3
 
-export const ENCOURAGEMENT = ["Try again!", "You've got this!", 'Almost!', 'Keep going!', 'So close!'] as const
-export const SUCCESS = ['Great job!', 'Awesome!', 'You did it!', 'Woohoo!', 'Perfect!'] as const
-
-export function pick<T>(list: readonly T[]): T {
-  return list[Math.floor(Math.random() * list.length)]
-}
-
 export interface LevelState {
   level: Level
   /** Successes so far at the current level, 0 to goal. */

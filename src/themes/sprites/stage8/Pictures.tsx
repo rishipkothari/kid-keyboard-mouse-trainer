@@ -2,6 +2,7 @@
 // Twelve bold, simple pictures per theme, each with its word. Theme sprites are reused where they fit
 // (owl, bunny, flower, rocket, alien, comet, piglet, chick...); the rest are drawn here on a 100 x 100 canvas.
 import type { ComponentType, ReactNode } from 'react'
+import type { SpokenWord } from '../../../voice/prompts'
 import type { SpriteProps, ThemeName } from '../../themes'
 import { Chick, Rocket } from '../Mascots'
 import { ForestOwl } from '../stage2/Animals'
@@ -14,7 +15,7 @@ import { ObstacleArt, TreatArt } from './Treats'
 
 export interface Picture {
   id: string
-  word: string
+  word: SpokenWord
   Art: ComponentType<SpriteProps>
 }
 

@@ -1,5 +1,5 @@
 // === FEEDBACK ===
-// Short floating messages ("Great job!", "Try again!") and the level-up banner.
+// Short floating messages that say what happened ("The owl woke up.") and the level-up banner. No praise.
 
 export interface FeedbackMessage {
   id: number

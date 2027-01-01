@@ -1,9 +1,10 @@
 // === STAGE 4: word lists ===
 import type { Level } from '../../shared/useDifficulty'
+import type { SpokenWord } from '../../voice/prompts'
 import { shuffle } from './keyboard'
 
 /** Spell the Word: every word here has a picture in WordPictures.tsx. */
-export const SPELL_WORDS: Record<Level, readonly string[]> = {
+export const SPELL_WORDS: Record<Level, readonly SpokenWord[]> = {
   1: ['cat', 'dog', 'sun', 'hat', 'cup'],
   2: ['frog', 'bird', 'cake', 'star', 'fish'],
   3: ['cloud', 'plant', 'brush', 'apple'],
@@ -24,15 +25,15 @@ export const FALLING_WORDS: Record<Level, readonly string[]> = {
  * Draws words at random from per-level lists without repeats until a list is used up,
  * then reshuffles (never starting the new pass with the word just shown).
  */
-export class WordBag {
-  private bags: Partial<Record<Level, string[]>> = {}
-  private lists: Record<Level, readonly string[]>
+export class WordBag<W extends string = string> {
+  private bags: Partial<Record<Level, W[]>> = {}
+  private lists: Record<Level, readonly W[]>
 
-  constructor(lists: Record<Level, readonly string[]>) {
+  constructor(lists: Record<Level, readonly W[]>) {
     this.lists = lists
   }
 
-  next(level: Level, last: string | null, accept: (word: string) => boolean = () => true): string {
+  next(level: Level, last: string | null, accept: (word: W) => boolean = () => true): W {
     let bag = this.bags[level]
     if (!bag || bag.length === 0) {
       bag = shuffle(this.lists[level])
