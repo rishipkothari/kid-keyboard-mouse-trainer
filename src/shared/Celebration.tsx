@@ -3,7 +3,7 @@
 // 1. gift:    friends float by and a present wiggles. Click it to open.
 // 2. bubbles: it bursts into fireworks and bubbles (with the game's object inside) to pop.
 // 3. sticker: pick one of three stickers.
-// 4. book:    the sticker lands in the sticker book. Play again or go home.
+// 4. book:    the sticker lands in the sticker book. Level 3 again, a new game, or home.
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useAudio } from '../audio/useAudio'
 import { useTheme } from '../themes/ThemeContext'
@@ -24,6 +24,8 @@ interface Props {
   /** The game's own object, shown floating by and inside the bubbles */
   object: SpriteName
   /** Left out when the child chose to go home: the book then offers only Home. */
+  onRepeat?: () => void
+  /** A new game from level 1; left out along with onRepeat */
   onPlayAgain?: () => void
   onHome: () => void
 }
@@ -125,7 +127,7 @@ function BubbleArt({ color, size, object }: { color: string; size: number; objec
   )
 }
 
-export function Celebration({ object, onPlayAgain, onHome }: Props) {
+export function Celebration({ object, onRepeat, onPlayAgain, onHome }: Props) {
   const audio = useAudio()
   const theme = useTheme()
   const [phase, setPhase] = useState<Phase>('gift')
@@ -329,10 +331,15 @@ export function Celebration({ object, onPlayAgain, onHome }: Props) {
         <div className="animate-pop flex max-h-full flex-col items-center gap-5 overflow-auto rounded-[2.5rem] bg-(--surface) px-8 py-8 text-(--text) shadow-2xl">
           <h2 className="text-4xl font-extrabold">Your sticker book</h2>
           <StickerBook collection={collection} on={theme} highlight={picked} size={56} />
-          <div className="flex gap-4">
+          <div className="flex flex-wrap justify-center gap-4">
+            {onRepeat && (
+              <button type="button" onClick={onRepeat} data-testid="repeat-level" className={`${button} bg-(--accent) text-(--accent-text)`}>
+                Level 3 again
+              </button>
+            )}
             {onPlayAgain && (
-              <button type="button" onClick={onPlayAgain} data-testid="play-again" className={`${button} bg-(--accent) text-(--accent-text)`}>
-                Play again
+              <button type="button" onClick={onPlayAgain} data-testid="play-again" className={`${button} bg-(--bg)/60 text-(--text)`}>
+                Start at level 1
               </button>
             )}
             <button

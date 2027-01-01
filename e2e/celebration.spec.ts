@@ -64,7 +64,22 @@ test('finishing level 3 opens the treat: gift, bubbles, pick a sticker, sticker 
   await expect(page.locator('[data-testid="sticker-slot"][data-collected="true"]')).toHaveCount(1)
   await expect(page.getByTestId('sticker-count')).toHaveText('1 of 27 stickers')
 
-  // Play again starts over at level 1.
+  // Level 3 can be played again...
+  await page.getByTestId('repeat-level').click()
+  await expect(treat).toHaveCount(0)
+  await expect(page.getByTestId('level-badge')).toHaveAttribute('data-level', '3')
+  await expect(page.getByTestId('progress')).toHaveAttribute('data-progress', '0')
+  for (let i = 0; i < 5; i++) {
+    const game = page.getByTestId('spell-word')
+    await expect(game).toHaveAttribute('data-count', String(i))
+    await expect(game).toHaveAttribute('data-ready', 'true')
+    for (const ch of (await game.getAttribute('data-word'))!) await page.keyboard.press(ch)
+  }
+  await page.getByTestId('gift-box').click()
+  await page.getByTestId('skip-bubbles').click()
+  await page.getByTestId('sticker-choice').first().click({ force: true })
+
+  // ...and starting over goes back to level 1.
   await page.getByTestId('play-again').click()
   await expect(treat).toHaveCount(0)
   await expect(page.getByTestId('level-badge')).toHaveAttribute('data-level', '1')
@@ -73,7 +88,7 @@ test('finishing level 3 opens the treat: gift, bubbles, pick a sticker, sticker 
   // The sticker is kept: the home sticker book shows it, even after a reload.
   await page.getByTestId('back-button').click()
   await page.reload()
-  await expect(page.getByTestId('open-sticker-book')).toHaveAttribute('data-count', '1')
+  await expect(page.getByTestId('open-sticker-book')).toHaveAttribute('data-count', '2')
   await page.getByTestId('open-sticker-book').click()
   await expect(page.locator(`[data-testid="sticker-slot"][data-sticker="${picked}"]`)).toHaveAttribute('data-collected', 'true')
   await page.getByTestId('close-sticker-book').click()

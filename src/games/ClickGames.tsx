@@ -112,6 +112,8 @@ function ClickGame({ level, onSuccess, paused, moving }: GameProps & { moving: b
   const setup = KINDS_FOR[theme.name]
   const kinds = moving ? setup.moving : setup.still
   const [look, setLook] = useState<Look>(() => nextLook(kinds, null))
+  // The theme changed mid-game: swap in one of its own friends.
+  if (!kinds.includes(look.kind)) setLook(nextLook(kinds, look))
   const [reacting, setReacting] = useState(false)
   const [hits, setHits] = useState(0)
   /** Which side the speech bubble pops out on: toward the middle of the play area. */

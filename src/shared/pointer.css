@@ -1,0 +1,53 @@
+/* The big drawn pointer (BigPointer.tsx). The system one hides once a mouse has moved. */
+[data-big-pointer],
+[data-big-pointer] * {
+  cursor: none !important;
+}
+
+.big-pointer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  z-index: 9999;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.pointer-arrow {
+  position: absolute;
+  max-width: none;
+  fill: #fff;
+  stroke: #111827;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.45));
+}
+
+/* Yellow over anything that can be clicked or dragged, as the hand pointer used to show. */
+.big-pointer[data-over='true'] .pointer-arrow {
+  fill: #fde047;
+}
+
+.pointer-ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  border: 6px solid #fde047;
+  box-shadow: 0 0 0 3px rgb(17 24 39 / 0.7), inset 0 0 0 3px rgb(17 24 39 / 0.7);
+  opacity: 0;
+  animation: pointer-sonar 3s ease-out infinite;
+}
+
+@keyframes pointer-sonar {
+  0% { transform: scale(0.1); opacity: 1; }
+  55%, 100% { transform: scale(1); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pointer-ring { animation-name: pointer-sonar-still; }
+  @keyframes pointer-sonar-still {
+    0%, 100% { transform: scale(0.5); opacity: 0.2; }
+    50% { transform: scale(0.5); opacity: 1; }
+  }
+}

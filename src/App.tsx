@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import { unlockAudio } from './audio/useAudio'
 import { GAMES, getGame, type GameId } from './games/registry'
+import { BigPointer } from './shared/BigPointer'
 import { GameShell } from './shared/GameShell'
 import { Home } from './shared/Home'
 import { ThemeContext } from './themes/ThemeContext'
@@ -53,6 +54,12 @@ function App() {
     setChoice(next)
   }, [])
 
+  // From a game's own menu. In Random mode only this game changes, so the rest of the mix stays.
+  const chooseGameTheme = (id: GameId, next: ThemeName) => {
+    if (choice === 'random') setAssignment((a) => ({ ...a, [id]: next }))
+    else setChoice(next)
+  }
+
   const goHome = useCallback(() => setNav({ screen: 'home' }), [])
   const complete = useCallback(() => setNav((n) => (n.screen === 'game' ? { ...n, screen: 'complete' } : n)), [])
   const resume = useCallback(() => setNav((n) => (n.screen === 'complete' ? { ...n, screen: 'game' } : n)), [])
@@ -90,9 +97,11 @@ function App() {
             onComplete={complete}
             onContinue={resume}
             onHome={goHome}
+            onChooseTheme={(next) => chooseGameTheme(nav.gameId, next)}
           />
         )}
       </div>
+      <BigPointer findable={nav.screen !== 'home' && getGame(nav.gameId).device === 'mouse'} />
     </ThemeContext.Provider>
   )
 }

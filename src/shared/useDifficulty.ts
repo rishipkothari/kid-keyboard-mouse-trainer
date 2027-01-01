@@ -37,6 +37,8 @@ export interface Difficulty extends LevelState {
   recordSuccess: () => Outcome | null
   /** After a break: up one level with an empty counter. */
   nextLevel: () => void
+  /** The same level again with an empty counter. */
+  repeatLevel: () => void
   /** Back to level 1 with an empty counter, for a new game. */
   restart: () => void
 }
@@ -65,10 +67,16 @@ export function useDifficulty(goal: number): Difficulty {
     setState(next)
   }, [])
 
+  const repeatLevel = useCallback(() => {
+    const next: LevelState = { ...stateRef.current, progress: 0 }
+    stateRef.current = next
+    setState(next)
+  }, [])
+
   const restart = useCallback(() => {
     stateRef.current = START
     setState(START)
   }, [])
 
-  return { ...state, recordSuccess, nextLevel, restart }
+  return { ...state, recordSuccess, nextLevel, repeatLevel, restart }
 }
