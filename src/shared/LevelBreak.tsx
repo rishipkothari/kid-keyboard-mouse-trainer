@@ -6,6 +6,7 @@ import { useEffect } from 'react'
 import { useAudio } from '../audio/useAudio'
 import { Sprite } from '../themes/sprites/Sprite'
 import type { SpriteName } from '../themes/themes'
+import { ArrowIcon, HouseIcon, RepeatIcon } from './icons'
 import type { Level } from './useDifficulty'
 
 interface Props {
@@ -20,33 +21,6 @@ interface Props {
 
 /** Ignore keys for a moment, so a child still typing in a keyboard game doesn't skip the break. */
 const KEY_DELAY_MS = 900
-
-function HouseIcon() {
-  return (
-    <svg width="56" height="56" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M3 11.5 12 4l9 7.5" stroke="currentColor" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M5.5 10v9.5h13V10" stroke="currentColor" strokeWidth="2.4" fill="none" strokeLinejoin="round" />
-      <rect x="10" y="14" width="4" height="5.5" rx="0.8" fill="currentColor" />
-    </svg>
-  )
-}
-
-function RepeatIcon() {
-  return (
-    <svg width="56" height="56" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M19 12a7 7 0 1 1-2.2-5.1L19.5 9.5" stroke="currentColor" strokeWidth="2.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M20 4.5v5.2h-5.2" stroke="currentColor" strokeWidth="2.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  )
-}
-
-function ArrowIcon() {
-  return (
-    <svg width="72" height="72" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M4 12h14M12 5l7 7-7 7" stroke="currentColor" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  )
-}
 
 export function LevelBreak({ level, goal, counter, onNext, onRepeat, onHome }: Props) {
   const audio = useAudio()
@@ -96,7 +70,7 @@ export function LevelBreak({ level, goal, counter, onNext, onRepeat, onHome }: P
               data-testid="break-repeat"
               className="flex h-24 w-24 cursor-pointer items-center justify-center rounded-full bg-(--bg)/60 text-(--text) shadow-lg transition hover:scale-110 active:scale-95"
             >
-              <RepeatIcon />
+              <RepeatIcon level={level} />
             </button>
             <span className="text-lg font-bold opacity-80">Again</span>
           </div>
